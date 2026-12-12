@@ -1,3 +1,5 @@
+import { copyFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 
 // https://vitepress.dev/reference/site-config
@@ -6,6 +8,10 @@ export default defineConfig({
   description: '分享每一份技术。',
   srcExclude: ['**/README.md'],
   cleanUrls: true,
+  async buildEnd({ srcDir, outDir }) {
+    const guide = 'use/frpc-local-debug.md'
+    await copyFile(join(srcDir, guide), join(outDir, guide))
+  },
   lang: "zh-CN",
   locales: {
     root: {
@@ -49,6 +55,7 @@ export default defineConfig({
             { link: '/use/', text: '基本教程' },
             { link: '/use/desktop-launcher', text: '桌面启动器' },
             { link: '/use/frpc', text: 'FRPC 使用教程' },
+            { link: '/use/frpc-local-debug', text: 'FRPC 本地开发联调' },
             { link: '/use/boot-on-startup', text: 'FRPC 自启动指南' },
             { link: '/use/proxy-protocol', text: '反馈用户真实IP' }
           ]

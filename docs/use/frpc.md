@@ -1,5 +1,7 @@
 # FRPC 使用教程
 
+将本地 Web 项目临时开放给测试人员，或联调 Webhook，请参见 [FRPC 本地开发联调](/use/frpc-local-debug)。
+
 ## FRPC 的 HTTPS 功能
 
 ::: tip
