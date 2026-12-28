@@ -28,6 +28,6 @@ yarn docs:preview --port 4173
 
 ## Markdown 与 AI 入口
 
-构建钩子根据 VitePress 收录的页面生成 `/llms.txt`、`/llms-full.txt` 和与源文件同路径的单页 Markdown。旧版 INI 参数只列入历史资料。站点地图由 VitePress 生成。默认来源是 `https://docs.openfrp.net`，独立部署可在构建与检查时指定相同的 `DOCS_ORIGIN`。
+构建钩子根据 VitePress 收录的页面生成 `/llms.txt`、`/llms-full.txt` 和与源文件同路径的单页 Markdown。旧版 INI 参数只列入历史资料。站点地图由 VitePress 生成。默认来源是 `https://docs.openfrp.net`，Vercel 分支预览优先使用当前部署的地址，独立部署可在构建与检查时指定相同的 `DOCS_ORIGIN`。
 
 部署时请保留 `.md` 和 `.txt` 路径，为它们分别返回 `text/markdown; charset=utf-8` 和 `text/plain; charset=utf-8`。Vercel 配置已包含这两条规则。

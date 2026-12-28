@@ -2,7 +2,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { SiteConfig } from 'vitepress'
 
-export const origin = new URL(process.env.DOCS_ORIGIN || 'https://docs.openfrp.net').origin
+const preview = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL
+export const origin = new URL(process.env.DOCS_ORIGIN ||
+  (preview ? 'https://' + preview : 'https://docs.openfrp.net')).origin
 
 function section(file: string) {
   if (file.endsWith('/frpc-old.md')) return '历史资料'

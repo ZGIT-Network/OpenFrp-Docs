@@ -4,7 +4,9 @@ import { join } from 'node:path'
 
 const root = 'docs/.vitepress/dist'
 const read = file => readFileSync(join(root, file), 'utf8')
-const origin = new URL(process.env.DOCS_ORIGIN || 'https://docs.openfrp.net').origin
+const preview = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL
+const origin = new URL(process.env.DOCS_ORIGIN ||
+  (preview ? 'https://' + preview : 'https://docs.openfrp.net')).origin
 const files = readdirSync(root, { recursive: true })
 const pages = files.filter(file => file.endsWith('.html') && file !== '404.html')
 const index = read('llms.txt')

@@ -1,8 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { origin, publishMarkdown } from './markdown.mts'
 
-const segmenter = new Intl.Segmenter('zh-CN', { granularity: 'word' })
-
 export default defineConfig({
   title: 'OpenFrp Docs',
   description: 'OpenFrp 官方使用文档，包含内网穿透入门、隧道配置、客户端使用与常见问题。',
@@ -95,8 +93,12 @@ export default defineConfig({
         miniSearch: {
           options: {
             // Include phrases starting at Chinese word boundaries for MiniSearch prefix queries.
-            tokenize(text: string) {
+            tokenize(text: string, field?: string) {
               const words = text.match(/\p{Script=Han}+|[a-zA-Z0-9]+/gu) || []
+              // MiniSearch omits the field for a query. The browser receives this
+              // function alone, so keep indexing helpers local to the callback.
+              if (!field) return words
+              const segmenter = new Intl.Segmenter('zh-CN', { granularity: 'word' })
               return words.flatMap(word => {
                 if (!/\p{Script=Han}/u.test(word)) return [word]
                 return Array.from(segmenter.segment(word), ({ index }) =>
