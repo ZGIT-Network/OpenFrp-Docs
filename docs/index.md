@@ -9,13 +9,16 @@ hero:
   actions:
     - theme: brand
       text: 🎁开箱使用
-      link: /use
+      link: /use/
     - theme: alt
       text: 常见问题
-      link: /problems
+      link: /problems/
     - theme: alt
       text: 配置指南
-      link: /guides
+      link: /guides/
+    - theme: alt
+      text: AI 阅读
+      link: /ai/
 
 features:
   - icon: 🖱️
@@ -46,12 +49,19 @@ OpenFrp诞生于2021/7/17，由 至远光辉信息技术（天津）有限公司
 基本服务不需收费，也就是您可以在我们的[服务条款](https://www.openfrp.net/policy/)及[内容策略](https://www.openfrp.net/content/)下自由的使用 Openfrp 所提供的端口映射服务。
 
 # 快速入门
-[使用教程](use)
+[使用教程](/use/)
 <br>
-[常见问题](problems)
+[常见问题](/problems/)
 <br>
-[配置指南](guides)
+[配置指南](/guides/)
 <br>
+[选择隧道类型与端口](/use/tunnel)
+<br>
+[管理隧道与迁移节点](/use/manage)
+<br>
+[连接失败分步排障](/problems/diagnose)
+<br>
+[AI 阅读与 Markdown 文档](/ai/)
 
 
 

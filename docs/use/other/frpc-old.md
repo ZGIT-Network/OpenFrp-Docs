@@ -1,4 +1,11 @@
-## FRPC 的 HTTPS 功能(已过时，旧版，但保留备用)
+---
+search: false
+description: 历史资料，仅用于识别旧版 INI 的 TLS 选项，不适用于新部署。
+---
+
+# 旧版 FRPC 的 HTTPS 参数（INI，已过时）
+
+新配置请使用[自动 TLS 指南](/use/configuration/advanced)。
 以下为 FRPC (0.44.0+) 版本才可使用的功能。
 
 本功能可以在 TCP 链接上使用 TLS 套接字。
@@ -15,8 +22,8 @@ auto_tls_mode = auto #工作模式
 TCP 附加说明:
 * 有关 `auto_tls`
   * false<br/>不会为 TCP 流量打上 TLS 套接字。
-  * true<br/>系统会自动生存一个证书，且证书`不受信任`、CommonName 不含任何域名
- * <文件名>  
+  * true<br/>系统会自动生成一个证书，且证书`不受信任`、CommonName 不含任何域名
+ * `<文件名>`
   会试图访问调试目录下的 `<auto_https>.crt` 和 `<auto_https>.key` 两个证书文件。
 若文件不存在或解析失败 效果与 `auto_tls = true` 相同。（调试目录可通过在frpc命令行后加上 `--debug` 后启动获得。）
 * 有关 `auto_tls_mode`

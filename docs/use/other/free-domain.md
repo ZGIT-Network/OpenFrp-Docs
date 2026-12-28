@@ -1,3 +1,7 @@
+---
+description: 使用 Natayark 域名服务配置 A、AAAA、CNAME、SRV 和 TXT 记录。
+---
+
 # 使用Natayark免费域名
 
 :::tip 没有免费的域名？我们提供

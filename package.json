@@ -2,7 +2,8 @@
   "scripts": {
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "node scripts/preview.mjs",
+    "docs:check": "node scripts/check-docs.mjs"
   },
   "engines": {
     "node": "22.x"

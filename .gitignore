@@ -11,3 +11,6 @@ dist
 config.local.js
 basement_dist
 .vercel
+
+# VitePress development cache
+docs/.vitepress/cache/

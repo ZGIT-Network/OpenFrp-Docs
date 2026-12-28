@@ -1,58 +1,48 @@
-# Windows WPF 桌面启动器
+---
+description: 选择 CPL 安装包，登录同一账号、启动隧道并排查客户端问题。含旧版 Windows WPF 说明。
+---
 
-因为已整合网页版的登录，您不需要自备 UserToken, 直接进行登录操作即可 
+# 桌面启动器
 
-## 如何进行 FRPC 配置（例如证书）
+有图形界面时可以使用 CPL（OpenFrp Cross Platform Launcher）管理隧道。需要在无桌面的服务器上运行时，请看 [OpenFrpc 命令行](/use/frpc)。
 
-![](./image/readme/frpc-usrConfig.png)
+## 下载哪个版本
 
-## Windows 7 无法正常打开
+打开[官方下载页](https://console.openfrp.net/download)，选择设备的系统，再选 **CPL 跨平台启动器**。列表中的 Frpc 是独立命令行程序。下图展示 Windows 菜单，实际版本和支持平台以下载页为准。
 
-首先，您需要保证您的系统为 Windows 7 SP1,然后接着下一步。
+![Windows 下载菜单中分别列出 x64、ARM64 启动器，便携版和命令行客户端](./image/download-windows.png)
 
+| 设备 | 选择建议 | 注意事项 |
+| --- | --- | --- |
+| Windows | 在「设置 → 系统 → 系统信息」查看系统类型，选 x64 或 ARM64 | 安装版使用 MSI，便携版标有 Portable。按下载页提示检查 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/) |
+| Linux 桌面 | x64 可选 AppImage、DEB 或 RPM | 按发行版选择，AppImage 需执行权限 |
+| macOS | 选择 macOS 通用安装包 | 按系统提示安装，核对文件来源与签名 |
+| Android | 切到 Android 查看支持的架构和 APK | 长时间运行时留意后台耗电与系统休眠策略 |
 
-由于国内系统精简过度 / 不喜欢更新，导致
-`Microsoft Root Certificate Authority 2011`
-缺失，这会导致您无法直接安装`.Net Framework`
+如果下载项标有 Beta，建议先用一条临时隧道验证，再决定是否用于长期运行。
 
-您需要在互联网上找到该证书，然后安装。（过程略）
+## 从登录到访问
 
-接着，您便可以直接安装 .NET Framework (版本 4.8，且最好使用离线安装包)
+1. 打开启动器，按提示完成登录。确认与[管理面板](https://console.openfrp.net/)使用同一个账号，浏览器授权完成后切回启动器。
+2. 在准备运行启动器的设备上访问本地应用。如果还没有隧道，先按[快速开始](/use/#create)创建一条。
+3. 刷新隧道列表，核对名称、节点和端口，然后启动对应隧道。在日志中找到启动结果。
+4. 打开面板「隧道管理」，确认在线。使用详情中的访问地址，从另一网络用对应应用连接。网页可以用浏览器，游戏请用对应版本的客户端。
+5. 用完后在启动器里停止隧道。关闭窗口可能只会最小化到托盘，请再次查看面板状态。
 
-## FRPC 功能异常
-![](./image/readme/frpc-tl-error.png)
+## 常见问题
 
-若您使用了 Windows Defender （不是防火墙），请参见下方 [加入系统白名单](#加入系统白名单)
+| 现象 | 下一步 |
+| --- | --- |
+| 登录页空白或一直加载 | 检查系统时间和网络，确认浏览器能访问官方面板。Windows 检查 WebView2，更新启动器后重试 |
+| 登录后看不到隧道 | 核对账号、列表筛选和面板中的启用状态，刷新列表 |
+| 未连接到守护进程 | 从系统托盘完全退出，确认旧实例已关闭，再启动。仍失败时检查安装是否完整及安全软件记录 |
+| 开关打开后立刻关闭 | 取第一条报错，对照[客户端报错表](/problems/#客户端报错)，检查是否已有另一个启动器、服务或容器在运行 |
+| 系统提示不可信或文件被隔离 | 暂停运行，核对官方下载来源、签名和检测记录。无法确认安全时保留隔离并[反馈](/problems/feedback)，不要关闭防护或排除整个目录 |
 
-若您使用了火绒，且第一次使用时在**风险弹窗**点击了拒绝，请参见下图：![](./image/readme/secure-huorong.png)
+## 旧版 Windows WPF 启动器
 
-## 加入系统白名单
+使用 WPF 版本时，FRPC 配置入口可能与 CPL 不同。下面是旧版的配置界面，证书设置请结合 [HTTPS 与自动 TLS](/use/configuration/advanced) 阅读。
 
-如果您信任我们，可以把对应文件夹 / 文件 加入杀软白名单；如果您更信任杀软，您可以卸载我们的启动器并更换为上游官版 FRPC。
+![旧版 WPF 启动器中的 FRPC 用户配置入口](./image/readme/frpc-usrConfig.png)
 
-如果您使用的是 Windows Defender ，请按照以下步骤进行：
-
-![](./image/readme/openSecure1.png)
-
-打开 Windows Defender 后，您有以下两个选项，其中方法 2 较为稳靠，在更新时不会触发规则。
-
-### 方法1：在拦截时到 "保护历史" 中找到相关记录，允许。
-![](./image/readme/wd-allow-on-dev.png)
-
-### 方法2: 添加文件夹白名单
-
-![](./image/readme/secureOption2.png)
-![](./image/readme/secureOption3.png)
-
-进入后，点击 "添加排除项" - "文件夹"
-
-![](./image/readme/finish4.png)
-
-对于图片三，建议将上级文件夹(即 OpenFrpLauncher 文件夹)
-加入系统白名单。
-
-如果您是懒人用户,请直接安装其他杀软屏蔽系统自带杀软即可(如火绒)。
-
-### Another... | 其他....
-
-请先更新启动器到最新版本后再反馈......另外，你们为什么不喜欢更新启动器啊。
+旧版依赖 .NET Framework。遇到缺失组件或证书问题，请优先通过 Windows 更新与微软官方渠道处理。请勿安装来历不明的根证书。

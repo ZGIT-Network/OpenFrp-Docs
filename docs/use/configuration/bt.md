@@ -1,4 +1,10 @@
-# 宝塔Web面板配置
+---
+description: 在宝塔中核对站点域名和端口，配置网站隧道与解析记录。
+---
+
+# 宝塔网站配置
+
+此处开放的是宝塔托管的网站。请核对站点端口，避免把宝塔管理入口一起开放。
 
 ::: tip 适用场景
 
@@ -19,7 +25,7 @@
 :::tip 请在此处添加在 外网 访问的域名！
 
 - 如未添加域名，将 **无法使用** `HTTP` 和 `HTTPS` 隧道
-- 没有自己的域名？[获取Natayark免费域名](/use/other/free-domain.html#获取域名)
+- 没有自己的域名？[获取Natayark免费域名](/use/other/free-domain#获取域名)
 :::
 
 ## 确定你的隧道类型
@@ -30,12 +36,12 @@
 |[HTTPS](#http-https隧道)|`443`                  |`https://example.com`     |**必须**|
 |[TCP](#tcp隧道)         |自定义（除`80`,`443`外）|`https://example.com:端口`|可选    |
 
->若您的宝塔Web面板实例与OpenFRP实例不在同一环境下，请不要忘记 **放行防火墙端口**
+>若您的宝塔Web面板实例与OpenFRP实例不在同一环境下，请仅允许 FRPC 所在设备访问必要的本地端口。
 
 - 使用 **中国大陆** 节点创建 `TCP` 隧道需要 **实名认证**
 - 使用 **中国大陆** 节点创建 `HTTP` 和 `HTTPS` 隧道需要 **实名认证**，且您的域名需要在 **工信部备案**
-- 已通过 **工信部备案** 的域名需要在[用户中心](https://openid.17a.ink/dashboard)添加 **备案域名** 后才能创建隧道
-- 没有自己的域名？[获取Natayark免费域名](/use/other/free-domain.html#获取域名)
+- 已通过 **工信部备案** 的域名需要在[用户中心](https://account.naids.com/)添加 **备案域名** 后才能创建隧道
+- 没有自己的域名？[获取Natayark免费域名](/use/other/free-domain#获取域名)
 
 ## 创建隧道
 
@@ -43,7 +49,7 @@
 
 打开[OpenFrp控制面板](https://console.openfrp.net/create-proxies)，选择侧边栏的 **创建隧道** 选项。
 
-![](./image/of1.png)
+![控制台中的创建隧道入口](./image/of1.png)
 
 选择带有 `√ HTTP(S)` 或 `√ HTTPS` 标识的节点，在左上角的隧道类型选择 `HTTP` 或 `HTTPS`  
 如下图所示，填入你在第一步获取的 **域名(IP地址)** 和 **端口**
@@ -52,7 +58,7 @@
 
 :::tip
 `√ HTTP(S)` 节点可以创建HTTP隧道和HTTPS隧道，`√ HTTPS` 节点仅能创建HTTPS隧道  
-如果您的网站没有HTTPS，但您需要在外网通过HTTPS访问，请见[自动HTTPS配置](/use/configuration/advanced.html#自动tls-https-配置)
+如果您的网站没有HTTPS，但您需要在外网通过HTTPS访问，请见[自动HTTPS配置](/use/configuration/advanced#自动tls-https-配置)
 :::
 
 信息填写完成后点击 **提交**，若提示 **创建成功** 并自动跳转到 **管理隧道** 页面，则隧道创建成功
@@ -61,9 +67,9 @@
 
 打开[OpenFrp控制面板](https://console.openfrp.net/create-proxies)，选择侧边栏的 **创建隧道** 选项。
 
-![](./image/of1.png)
+![控制台中的创建隧道入口](./image/of1.png)
 
-选择任意节点，在左上角的隧道类型选择 `TCP`  
+选择支持该协议且允许此用途的节点，在左上角的隧道类型选择 `TCP`<br>
 如图所示，填入你在第一步获取的 **IP地址** 和 **端口**
 
 ![](./image/of5.png)
@@ -80,7 +86,7 @@
 
 在 **管理隧道** 页面中，找到你新创建的隧道，点击最右侧的 **操作** 按钮，选择 **详情**
 
-![](./image/of6.png)
+![从操作菜单进入隧道详情](./image/of6.png)
 
 此处可以查看你的 **绑定域名** 和 **节点地址**
 如下图所示，**节点地址** 是 `example.ofalias.com`，**绑定域名** 是 `example.com`
@@ -104,6 +110,10 @@
 
 - [阿里云](https://help.aliyun.com/zh/dns/add-a-dns-record#h2-cname-2)
 - [腾讯云](https://cloud.tencent.com/document/product/302/3450)
-- [Natayark免费域名](/use/other/free-domain.html#cname记录)
+- [Natayark免费域名](/use/other/free-domain#cname记录)
 
-至此，恭喜你完成了所有配置👍
+## 启动并验证
+
+用[启动器](/use/desktop-launcher)或 [FRPC](/use/frpc) 启动这条隧道。HTTP 和 HTTPS 隧道请直接访问绑定的完整域名。TCP 隧道请使用原应用的协议和面板显示的远程端口，例如 `http://node.example.com:37658/`。
+
+如果主域名不支持 CNAME，可改用子域名并同步修改绑定。检查站点实际返回内容、证书和登录状态。遇到 503、证书错误或默认站点，请查看 [Web 排障](/problems/web)。

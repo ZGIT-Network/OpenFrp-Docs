@@ -1,17 +1,14 @@
-// https://vitepress.dev/guide/custom-theme
 import { h } from 'vue'
 import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
+import TunnelPicker from './TunnelPicker.vue'
+import MarkdownTools from './MarkdownTools.vue'
 import './style.css'
 
 export default {
   extends: DefaultTheme,
-  Layout: () => {
-    return h(DefaultTheme.Layout, null, {
-      // https://vitepress.dev/guide/extending-default-theme#layout-slots
-    })
-  },
-  enhanceApp({ app, router, siteData }) {
-    // ...
+  Layout: () => h(DefaultTheme.Layout, null, { 'doc-before': () => h(MarkdownTools) }),
+  enhanceApp({ app }) {
+    app.component('TunnelPicker', TunnelPicker)
   }
 } satisfies Theme

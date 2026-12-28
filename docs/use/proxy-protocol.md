@@ -1,15 +1,10 @@
-# 前情提要
+---
+description: 比较 X-Forwarded-For 与 Proxy Protocol，了解代理信任边界与两端配置。
+---
 
-安全在于你的数据之中，也许是一次家庭合照，或者你的密码集合。
+# 获取访问者真实 IP 与 Proxy Protocol
 
-若不做任何措施,必有小贼无所事事。
-
-- 对于暴露在网络上的任何东西，密码一定要足够强
-- 保持谦逊是美德，也是保护您不被人攻击的隐身咒
-- 如果您知道一个东西以漏洞闻名，那就为它多加防护
-- 如果没有特殊需求，使用最新版程序通常都是一个好选择
-- 尤其是当您使用诸如 WordPress 这类历史悠久的项目时，您遇到陈年老代码带来漏洞的可能性将急速升高
-- 请务必打开各个程序自带的更新检测，并总在第一时间进行更新
+普通转发时，应用看到的来源可能是 FRPC 的地址。需要按来源记录日志或限流时，先检查应用支持的协议，并限制只有可信代理可以访问接收转发信息的监听端口。
 
 ## 获取访问者的真实 IP
 
@@ -29,9 +24,9 @@
 该方案仅适用于 HTTP 隧道，不适用于 HTTPS、TCP、UDP 等隧道，所以推荐方案 2
 :::
 
-使用 HTTP 隧道时，FRPC 会自动将客户端的请求 IP 追加到 X-Forwarded-For 尾部，您的应用程序可以通过读取这两个请求头来获取客户端真实 IP。您可以参考 [MDN 文档](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers/X-Forwarded-For) 获取更多信息。
+使用 HTTP 隧道时，FRPC 会自动将客户端的请求 IP 追加到 X-Forwarded-For 尾部，您的应用程序可以通过读取这个请求头来获取客户端真实 IP。您可以参考 [MDN 文档](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers/X-Forwarded-For) 获取更多信息。
 
-请注意，XFF 头的前半部分是 用户完全可控 的，因此 前面的数据并不可靠。我们推荐您只读取最后一个 IP，并且总是做好数据过滤以防出现安全问题。
+请注意，XFF 头的前半部分是 用户完全可控 的，因此 前面的数据并不可靠。只有在请求来自可信代理时才应解析此头。多级代理需从右向左跳过受信任的代理地址。不要仅凭任意请求携带的 IP 头授权。
 
 ``` 
 # 格式说明
@@ -57,8 +52,7 @@ Proxy Protocol 是由 HAProxy 开发者 Willy 提出的一种反向代理协议�
 
 若程序仅支持 v1 版本的 Proxy Protocol ，请手动添加配置文件。同样的，也可以通过此功能手动添加Proxy Protocol v2 的有关配置。
 ```
-transport.proxyProtocolVersion = "v1|v2"
+transport.proxyProtocolVersion = "v2"
 ```
 
 Proxy Protocol 有两个版本：v1 和 v2，请先调查您所使用的本地服务支持哪个版本再进行配置。如果两个版本都支持的，我们推荐您使用 v2 以提高传输效率。
-

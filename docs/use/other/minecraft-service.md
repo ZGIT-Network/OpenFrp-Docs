@@ -1,44 +1,41 @@
+---
+description: 在 Velocity、BungeeCord 和 Paper 中配合 Proxy Protocol 获取玩家地址。
+---
+
 # Minecraft 相关网络帮助
 
-(个人建议本页面请前往[这里](https://github.com/ZGIT-Network/OpenFrp-Docs/blob/main/src/use/other/minecraft-service.md)查看)
+如果只需要联机，请先阅读 [Minecraft 隧道配置](/use/configuration/minecraft)。仅在代理和后端版本均兼容时调整下列选项。
 
-本章不是从 0 开始帮你搭建的,您需要一定的基础(知道这是什么)。<br>
-我们非常建议您如果要使用
-可以在以下地方下到 BungeeCord 类端:
-- [PaperMC(Waterfall + Velocity)](https://papermc.io/downloads#Waterfall)
-- [SpigotMC(BungeeCord 原版)](https://www.spigotmc.org/wiki/bungeecord/)
+以下示例适用于已经配置好 Minecraft 服务端并且能够正常联机的管理员。Proxy Protocol 用于传递连接来源，Geyser 用于跨版本联机，玩家身份验证由游戏服务端或代理负责。三个功能可以分别排查。
 
 ## 关于 Proxy Protocol 的使用
 
-你可能会困扰,为什么后台反馈的玩家 IP 都是 `127.0.0.1` 呢？<br>
-FRP 本质上只有转发流量的功能,并没有标明`我是从哪来? `<br>
-而 Proxy Protocol 会帮他标明来源。<br>
-这可以让服务器反馈真实的 IP ,避免某些IP级操作导致问题出现 <br>
-(如 ban-ip 牵连全服玩家，因为入网IP都是 127.0.0.1)
+普通转发下，服务端可能只看到 FRPC 的地址。此时按地址封禁或限流容易影响其他玩家。要获取玩家 IP，FRPC 与接收连接的第一层程序必须同时支持并启用相同版本的 [Proxy Protocol](/use/proxy-protocol)。只允许受信任的 FRPC 连接该监听端口。
 
----
+如果使用 Velocity 或 BungeeCord，请在它们接收 FRPC 连接的入口配置。后端玩家信息转发由代理单独处理。若直接连接 Paper，只需核对 Paper 的监听配置。请先备份配置，修改已有字段，避免重复创建相同的配置段。
+
 ### 代理端方面设置一览
 
 #### **Velocity**
 
-打开`velocity.yaml`文件,修改并保存:
+打开`velocity.toml`文件,修改并保存:
 ```toml
-[advanced] 
+[advanced]
 connection-timeout = 5000
-# ...(略) 
+# ...(略)
 
-haproxy-protocol = true # 启用对 HAProxy 的兼容 (默认为Proxy-Protocol-V2) 
+haproxy-protocol = true # 启用对 HAProxy 的兼容 (默认为Proxy-Protocol-V2)
 ```
 
 #### **BungeeCord**
 
 打开`config.yml`文件,修改并保存:
-```yaml 
-listeners: 
-- query_port: 25577 
+```yaml
+listeners:
+- query_port: 25577
 # ...(略)
 
-proxy_protocol: true # 将此项值改为 `true` 
+  proxy_protocol: true # 将此项值改为 `true`
 ```
 
 
@@ -46,144 +43,41 @@ proxy_protocol: true # 将此项值改为 `true`
 
 打开`config/paper-global.yml`文件,修改并保存:
 
-```yaml 
+```yaml
 # ...(略)
-proxies: proxy-protocol: true 
+proxies:
+  proxy-protocol: true
 # ...(略)
 ```
 
-::: tip
-可选项(`Velocity`/`BungeeCord`): 下载[HaProxyDetector](https://github.com/andylizi/haproxy-detector/releases),并安装到`plugins`文件夹内,以便于不经过穿透也能连接到服务器游玩
-:::
+## FRPC 端设置
 
----
-### Frpc 端
+在「隧道管理」编辑相应的 TCP 隧道，打开「高级配置」中的 Proxy Protocol V2，保存并重新启动对应客户端。使用 TOML 文件时，在对应代理条目中写入下列设置。
 
-别急，代理那边改完之后还没结束，Frpc那边也需要修改<br>
-<s>除非Frpc之后会自动加载HaProxy协议，否则这个地方依旧有用</s>
-
-#### **读取本地配置文件**
-```ini 
-[您的隧道名称] 
-# ...(这里代表其他配置项目) 
-# 上面那行隧道名称是提醒你底下这行要插入哪里 
-# 看位置和顺序 
-proxy_protocol_version = v2 
+```toml
+transport.proxyProtocolVersion = "v2"
 ```
-#### **网页控制台修改**
 
-打开 [管理隧道 - OpenFrp Next](https://console.openfrp.net/manage-proxies)
+旧版 INI 的对应键为 `proxy_protocol_version = v2`。不要在同一文件中混用两种格式。
 
-点击隧道右侧的扳手（操作） - 编辑 - 高级配置
+### 开启后所有人都掉线了
 
-打开`Proxy Protocol V2`
-
-::: tip
-注意:`记得保存并重新打开Frpc才能生效`
-::: 
+1. 核对 FRPC 的目标端口确实是启用 Proxy Protocol 的游戏入口。
+2. 确认两端版本相符。普通游戏客户端直连仅接受代理头的端口也会失败，应从隧道外部入口验证。
+3. 若需恢复，先停止这条隧道，再在两端同时关闭该选项，恢复原有配置后重启。只关闭一端可能仍然无法连接。
 
 ## Geyser JE+BE?
 
-[Geyser](https://geysermc.org/) 是近几年来新型代理工具,但他可不这么简单。<br>
-他可以实现 Java Edtion 与 Bedrock Edtion 共同联机。<br>
-目前，支持的加载方式如下 
-- 单独代理端
-- Spigot 插件
-- BungeeCord 插件
-- Velocity 插件
-- Fabric Mod
-- Sponge 插件
+[Geyser](https://geysermc.org/) 让基岩版玩家加入 Java 服务端。支持的平台和安装方式见 [Geyser 安装指南](https://geysermc.org/wiki/geyser/setup/)。若 Java 版原本能加入，请保持该 TCP 隧道的设置不变。
 
-个人建议：`Geyser`应与[Floodgate](https://ci.opencollab.dev/job/GeyserMC/job/Floodgate/job/master/)一起并以相同的方式使用
-
-*[Geyser下载地址](https://ci.opencollab.dev/job/GeyserMC/job/Geyser/job/master/)*
+- 检查 Geyser 的基岩入口监听地址和 UDP 端口，常见值为 `19132`。核对是否启用了端口跟随设置。
+- 将 UDP 隧道指向基岩入口。Java 玩家仍通过原有的 Java 入口加入。详见[两种游戏版本的连接方式](/use/configuration/minecraft#check)。
+- 仅基岩版失败时，查看 Geyser 日志。如果没有连接记录，先检查 UDP 与远程端口。如果已进入登录流程，检查服务端、插件和客户端版本，再检查认证设置。
 
 ### 我可以与外置一起用吗？
 
-当然可以！你可以根据您的服务端来查看我们推荐的方案
+使用 Floodgate 或其他认证插件时，先按照相应项目的文档完成内网登录测试，再开放入口。认证、UUID 和密钥配置依代理、后端及插件版本而异。不要把后端服务器直接暴露到公网，也不要为解决超时关闭身份验证。
 
-#### BungeeCord与Velocity
-  
-  在`Velocity`/`BungeeCord`上安装`Geyser`、`Floodgate`与[MultiLogin](https://github.com/CaaMoe/MultiLogin/releases)到plugins文件夹下<br>
-  注意：`根据您的代理端类型下载插件，不要搞错了然后来怪我哦`
-  
-  打开`velocity.toml`文件,修改并保存:
-  ```toml
-  online-mode = true
-  ```
-  这样就可以启动了，具体启动`Velocity`/`BungeeCord`的方法，在此就不再赘述
-  
-  ---
-  - 设置验证服务器的方式  
-  在`plugins/multilogin/services`创建文件名为`yggdrasil.yml`<br>
-  以下将以`LittleSkin`做举例<br>
-  复制里面的[内容](https://pastebin.com/X1LbbNRk),并粘贴到文件内,保存后输入如下指令<br>
-  `multilogin reload`
-  
-  ---
-  - 修改后端以同步UUID  
-  后端的所有服务端，都需要修改配置文件`server.properties`，并重启所有的服务端
-  ```properties
-  online-mode=false
-  ```
-  
-  若后端包含`Paper`，建议额外修改并保存 （若Velocity的`player-info-forwarding-mode`设置为 `legacy`, 可视作为BungeeCord服务端）
-  
-### 旧版配置 paper.yml
-
-**Velocity**
-```yaml 
-settings: 
-  velocity-support: 
-    enabled: true 
-  online-mode: true 
-  secret: <你自己Velocity服务端的> 
-```
-**BungeeCord**
-
-```yaml 
-settings: 
-  bungee-online-mode: true 
-```
-
-### 新版配置: config/paper-global.yml
-
-**VeloCity**
-```yaml 
-proxies: 
-  velocity: 
-    enabled: true 
-    online-mode: true 
-    secret: <你自己Velocity服务端的> 
-```
-**BungeeCord**
-```yaml 
-proxies: 
-  bungee-cord: 
-    online-mode: true 
-```
-
-  
----
-#### 单端 
-(不推荐，因为不能使用显示IP，Paper端除外)<br /><s>以下内容以Paper服务端做举例</s>
-  
-Paper的需要下载`Geyser`与`Floodgate` 并安装到`plugins`文件夹内<br>
-且需要下载`Authlib-injector`,放入与`paper.jar`同文件夹下<br>
-并且你在使用`LittleSkin`提供的外置验证服务
-  
-修改配置`server.properties`文件,找到并修改成如下,然后保存
-```properties
-online-mode=true
-```  
-按如下方式启动(指令为模板，请按顺序放置参数):
-```bash
-java -javaagent:authlib-injector.jar=https://littleskin.cn/api/yggdrasil -jar paper.jar
-```
-在基岩版登录时，使用微软登录(随时都可能暴毙)即可。
-
----
-#### 关于 AuthLib-Injector 更多信息
-
-[详细教程](https://github.com/yushijinhun/authlib-injector/wiki/%E5%9C%A8-Minecraft-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BD%BF%E7%94%A8-authlib-injector)
-
+- Velocity 管理员请查阅 [玩家信息转发文档](https://docs.papermc.io/velocity/player-information-forwarding/)。
+- 使用 Floodgate 时，请查看 [Floodgate 安装文档](https://geysermc.org/wiki/floodgate/setup/)。密钥文件只在你管理的受信任组件之间分发。
+- 涉及外置登录，请核对 [authlib-injector 项目文档](https://github.com/yushijinhun/authlib-injector/wiki) 与实际游戏版本。

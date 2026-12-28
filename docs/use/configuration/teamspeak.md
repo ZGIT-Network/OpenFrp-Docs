@@ -1,3 +1,7 @@
+---
+description: TeamSpeak 语音与文件传输所需的协议、端口和连接方式。
+---
+
 # Teamspeak 语音服务器配置
 
 ::: tip 适用场景
@@ -22,7 +26,7 @@ Teamspeak服务默认使用下列端口
 |网络查询（https）|TCP|10443  |可选|
 |TSDNS           |TCP|41144  |可选|
 
->若您的Teamspeak服务与OpenFRP实例不在同一环境下，请不要忘记 **放行防火墙端口**
+>若您的Teamspeak服务与OpenFRP实例不在同一环境下，请仅允许 FRPC 所在设备访问必要的本地端口。
 
 - 穿透Teamspeak服务时，**本地端口** 与 **远程端口** 需要相同
 - 如果穿透节点的对应端口被占用，请见[修改Teamspeak服务端端口](#修改端口)
@@ -88,9 +92,9 @@ error id=0 msg=ok
 
 打开[OpenFrp控制面板](https://console.openfrp.net/create-proxies)，选择侧边栏的 **创建隧道** 选项。
 
-![](./image/of1.png)
+![控制台中的创建隧道入口](./image/of1.png)
 
-选择任意节点，在左上角的隧道类型选择 `TCP`  
+选择支持该协议且允许此用途的节点，在左上角的隧道类型选择 `TCP`<br>
 如图所示，填入Teamspeak实例的 **IP地址** 和对应服务的 **端口**
 
 - 请注意，**本地端口** 与 **远程端口** 需要相同
@@ -104,7 +108,7 @@ error id=0 msg=ok
 
 打开[OpenFrp控制面板](https://console.openfrp.net/create-proxies)，选择侧边栏的 **创建隧道** 选项。
 
-![](./image/of1.png)
+![控制台中的创建隧道入口](./image/of1.png)
 
 选择带有 `√ UDP` 标识的节点，在左上角的隧道类型选择 `UDP`  
 如图所示，填入Teamspeak实例的 **IP地址** 和对应服务的 **端口**
@@ -116,11 +120,13 @@ error id=0 msg=ok
 
 信息填写完成后点击 **提交**，若提示 **创建成功** 并自动跳转到 **管理隧道** 页面，则隧道创建成功
 
+请在[启动器](/use/desktop-launcher)或 [FRPC](/use/frpc#flags) 中启动相应隧道，在面板确认在线后继续。
+
 ## 连接到Teamspeak服务器
 
 在 **管理隧道** 页面中，找到你新创建的 **语音服务** 隧道，点击最右侧的 **操作** 按钮，选择 **详情**
 
-![](./image/of6.png)
+![从操作菜单进入隧道详情](./image/of6.png)
 
 此处可以查看你的 **节点地址** 和 **远程端口**  
 如下图所示，**节点地址** 是 `example.ofalias.com`，**远程端口** 是 `20056`
