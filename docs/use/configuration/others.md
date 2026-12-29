@@ -1,14 +1,20 @@
 ---
-description: 判断网站协议、选择节点、绑定域名、设置 CNAME 并从外网验收。
+description: 介绍使用 TCP、HTTP 及 HTTPS 隧道发布网站的方法，包括绑定域名及设置 CNAME 解析。
 ---
 
-# 发布网站：HTTP、HTTPS 与 TCP
+# 发布网站
 
-本教程假设你的网站已能在本地打开。如果还没有网站，可先用[快速开始的测试页](/use/#local)。想把宝塔托管的站点发布出去，请同时核对[宝塔站点绑定](/use/configuration/bt)。
+::: tip 适用场景
+您已搭建好网站，且可以在内网正常访问。若您使用宝塔面板搭建网站，请同时参阅[宝塔网站配置](/use/configuration/bt)。
 
-## 确认本地地址和协议 {#查看你的本地ip、端口和协议}
+如您尚未搭建网站，可以使用[入门教程中的测试页面](/use/#local)进行测试。
+:::
 
-在运行 FRPC 的设备上打开网址，确认返回预期页面。以 `http://192.168.31.112:4000/index.html` 为例：
+## 查看本地 IP、端口及协议 {#查看你的本地ip、端口和协议}
+
+首先，在运行 FRPC 的电脑上使用浏览器访问您的网站，然后查看地址栏。
+
+假设访问时显示的网址为 `http://192.168.31.112:4000/index.html`，可以将其分为以下四部分。
 
 | 网址的一部分 | 示例 | 面板中怎么填 |
 | --- | --- | --- |
@@ -17,15 +23,15 @@ description: 判断网站协议、选择节点、绑定域名、设置 CNAME 并
 | 端口 | `4000` | 填入本地端口。HTTP 默认 80，HTTPS 默认 443 |
 | 路径 | `/index.html` | 外部访问时保留路径，不填入本地地址 |
 
-如果只在网站所在机器能打开，请先查[监听地址与防火墙](/problems/diagnose#local)。FRPC 在容器内时另看[网络对照](/use/configuration/docker#address)。
+若仅在搭建网站的电脑上可以访问，请先检查[网站的监听地址及防火墙设置](/problems/diagnose#local)。使用 Docker 部署 FRPC 时，请参阅[容器网络配置](/use/configuration/docker#address)。
 
-## 确定你的隧道类型
+## 选择隧道类型 {#确定你的隧道类型}
 
-| 目标 | 隧道 | 示例入口 | 准备工作 |
+| 用途 | 隧道类型 | 外网访问地址示例 | 说明 |
 | --- | --- | --- | --- |
-| 临时演示公开测试内容 | [TCP](#tcp隧道) | `http://node.example.com:37658/` | 保留本地网站协议，使用远程端口 |
+| 使用节点地址及端口访问 | [TCP](#tcp隧道) | `http://node.example.com:37658/` | 保留本地网站协议，使用远程端口 |
 | 使用自己的域名访问 HTTP | [HTTP](#http-https隧道) | `http://app.example.com/` | 绑定域名并配置 DNS |
-| 使用受信任的加密连接 | [HTTPS](#http-https隧道) | `https://app.example.com/` | 绑定域名、DNS 和有效的 TLS 证书 |
+| 使用自己的域名访问 HTTPS | [HTTPS](#http-https隧道) | `https://app.example.com/` | 绑定域名、DNS 和有效的 TLS 证书 |
 
 选择节点时，请查看当前支持协议、使用限制和账号要求。中国大陆节点需要按平台要求完成实名认证，HTTP 和 HTTPS 网站还要满足备案要求。已备案域名按面板提示在[用户中心](https://account.naids.com/)添加。没有域名时，可了解 [Natayark 免费域名](/use/other/free-domain)，可用范围仍以节点和域名规则为准。
 
@@ -37,13 +43,17 @@ description: 判断网站协议、选择节点、绑定域名、设置 CNAME 并
 
 ### HTTP / HTTPS 隧道 {#http-https隧道}
 
-例如本地应用在 `192.168.31.112:4000`，希望用 `app.example.com` 访问。填入本地地址和端口，绑定域名填 `app.example.com`，不加协议、端口或斜杠。网站有虚拟主机或允许的 Host 列表时，同时添加这个域名。
+仍以上文中的网站为例，假设您需要通过 `app.example.com` 访问该网站，则本地地址填写 `192.168.31.112`，本地端口填写 `4000`，绑定域名填写 `app.example.com`。
+
+> 绑定域名时无需填写 `http://`、`https://`、端口或路径。若您的 Web 服务器上配置了多个站点，请同时在对应的站点中绑定该域名。
 
 ![域名隧道需要分别填写本地地址、端口和绑定域名](./image/of8.png)
 
-- 本地为 HTTP、外部也使用 HTTP 时，选择 HTTP，避免在此入口处理密码或敏感数据。
-- 本地为 HTTP、外部需要 HTTPS 时，选择 HTTPS，并按[自动 TLS 教程](/use/configuration/advanced)让 FRPC 处理 TLS，或者使用自己的反向代理提供 TLS。
-- 本地已经是 HTTPS 时，指向实际的 HTTPS 端口，核对证书域名和证书链，避免重复启用自动 TLS。
+若本地及外网均使用 HTTP，隧道类型选择 HTTP 即可。请勿通过明文 HTTP 传输密码等敏感信息。
+
+若本地使用 HTTP，外网需要使用 HTTPS，隧道类型请选择 HTTPS，并参阅[自动 TLS 配置](/use/configuration/advanced)。您也可以先在本地通过反向代理配置 HTTPS。
+
+若本地网站已启用 HTTPS，本地端口请填写该网站的 HTTPS 端口，并确认证书包含您绑定的域名。此时无需重复启用自动 TLS。
 
 ### TCP 隧道 {#tcp隧道}
 
@@ -61,27 +71,37 @@ description: 判断网站协议、选择节点、绑定域名、设置 CNAME 并
 
 ![绑定域名与 CNAME 地址是两个不同的字段](./image/of7.png)
 
-假设你管理 `example.com`，目标是 `app.example.com`，面板显示节点别名 `example.ofalias.com`。到当前权威 DNS 服务商添加记录。
+假设您的域名为 `example.com`，在隧道中绑定了 `app.example.com`，隧道详情中提供的 CNAME 地址为 `example.ofalias.com`。请登录您所使用的域名解析服务商控制台，在 `example.com` 下添加以下记录。
 
 | DNS 字段 | 本例填写 | 注意事项 |
 | --- | --- | --- |
 | 主机记录 | `app` | 若服务商要求全名则填 `app.example.com`，不要重复域名后缀 |
-| 记录类型 | `CNAME` | 将名字指向面板提供的目标 |
+| 记录类型 | `CNAME` | 将子域名指向隧道详情中的 CNAME 地址 |
 | 记录值 | `example.ofalias.com` | 替换为实际值，不带 `https://`、路径或端口 |
 | TTL | 服务商默认值 | 修改现有记录时，旧缓存可能持续至过期 |
 
-- `www.example.com`、`app.example.com` 和 `example.com` 是三个不同的名字。使用哪个，就要同时检查相应的 DNS、面板绑定、站点设置和证书。
+- `www.example.com`、`app.example.com` 和 `example.com` 是三个不同的域名。请确保解析记录、隧道及网站中绑定的域名一致，且证书包含您使用的域名。
 - 根域名常用 `@` 表示，部分服务商不支持根域名 CNAME。可改用子域名，或按 DNS 服务商的说明使用展平功能。
 - 同名记录已有 A、AAAA 或 CNAME 时，先确认原服务用途与影响。不要直接删除正在使用的记录。
 - 参考 [阿里云解析](https://help.aliyun.com/zh/dns/add-a-dns-record#h2-cname-2)、[腾讯云解析](https://cloud.tencent.com/document/product/302/3450) 或 [Natayark 解析](/use/other/free-domain#cname记录)。
 
-## 启动并验证 {#verify}
+## 访问网站 {#verify}
 
-使用[启动器](/use/desktop-launcher)或 [FRPC](/use/frpc) 启动对应的隧道。确认面板在线，再从其他网络测试。若配置的是 HTTPS，以下命令可以检查示例域名和原页面路径，Windows PowerShell 使用 `curl.exe`。
+使用[启动器](/use/desktop-launcher#start)或 [FRPC](/use/frpc) 启动对应的隧道。待隧道上线、解析生效后，即可在外网使用浏览器访问您的网站。
+
+仍以上文的 `/index.html` 为例，三种隧道对应的访问地址如下。
+
+| 隧道类型 | 访问地址 |
+| --- | --- |
+| TCP | `http://node.example.com:37658/index.html` |
+| HTTP | `http://app.example.com/index.html` |
+| HTTPS | `https://app.example.com/index.html` |
+
+若您使用的是 HTTPS 隧道，也可以通过下列命令查看域名解析结果及网站返回的内容。Windows PowerShell 用户请将 `curl` 改为 `curl.exe`。
 
 ```sh
 nslookup app.example.com
 curl -i --max-time 8 https://app.example.com/index.html
 ```
 
-确认实际内容、证书与预期一致。收到 403、404、502、503 或不断重定向时，参见[网页排障](/problems/web)。如果之后更换节点，记得同步[更新解析和启动项](/use/manage#move)。
+若浏览器显示证书错误、403、404、502、503 或重定向次数过多，请参阅[网站访问常见问题](/problems/web)。更换节点后，请注意[修改域名解析及启动项](/use/manage#move)。

@@ -18,26 +18,26 @@ const service = computed(() => choices[selected.value])
 <template>
   <section class="picker" aria-label="隧道配置示例">
     <div class="fields">
-      <label>我想连接
+      <label>需要映射的服务
         <select v-model="selected">
           <option v-for="(option, i) in choices" :key="option.title" :value="i">{{ option.title }}</option>
         </select>
       </label>
-      <label>应用与 FRPC 的位置
+      <label>服务与 FRPC 的运行位置
         <select v-model="local">
           <option value="127.0.0.1">同一台设备</option>
           <option value="192.168.1.20">局域网内不同设备</option>
-          <option value="">涉及容器</option>
+          <option value="">使用 Docker 部署</option>
         </select>
       </label>
     </div>
     <dl aria-live="polite">
       <dt>隧道类型</dt><dd>{{ service.protocol }}</dd>
-      <dt>本地地址</dt><dd v-if="local">{{ local }}</dd><dd v-else><a href="/use/configuration/docker#address">按容器网络确认地址和端口</a></dd>
-      <dt>应用端口</dt><dd>{{ service.port }}</dd>
-      <dt>外部访问</dt><dd>{{ service.address }}</dd>
+      <dt>本地地址</dt><dd v-if="local">{{ local }}</dd><dd v-else><a href="/use/configuration/docker#address">查看 Docker 网络配置</a></dd>
+      <dt>本地端口</dt><dd>{{ service.port }}</dd>
+      <dt>外网访问</dt><dd>{{ service.address }}</dd>
     </dl>
-    <small>以上是填写示例。请替换地址与端口，<a :href="service.path">查看对应教程 →</a></small>
+    <small>以上地址及端口仅供参考。<a :href="service.path">查看对应教程</a></small>
   </section>
 </template>
 

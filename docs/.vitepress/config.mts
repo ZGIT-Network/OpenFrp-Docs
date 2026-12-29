@@ -39,18 +39,18 @@ export default defineConfig({
       { text: '开始使用', items: [
         { text: '创建第一条隧道', link: '/use/' },
         { text: '选择协议与端口', link: '/use/tunnel' },
-        { text: '隧道管理与多隧道启动', link: '/use/manage' },
-        { text: '对外开放安全检查', link: '/use/security' },
+        { text: '隧道管理', link: '/use/manage' },
+        { text: '使用注意事项', link: '/use/security' },
       ] },
       { text: '客户端与部署', collapsed: false, items: [
-        { text: '桌面启动器', link: '/use/desktop-launcher' },
+        { text: 'CPL 跨平台启动器', link: '/use/desktop-launcher' },
         { text: 'FRPC 命令行', link: '/use/frpc' },
         { text: 'Docker 部署', link: '/use/configuration/docker' },
         { text: '开机启动', link: '/use/boot-on-startup' },
         { text: '本地开发与 Webhook', link: '/use/frpc-local-debug' },
       ] },
       { text: '使用场景', collapsed: false, items: [
-        { text: '场景总览与 NAS', link: '/guides/' },
+        { text: '配置指南与 NAS', link: '/guides/' },
         { text: '网站与域名', collapsed: true, items: [
           { text: 'HTTP / HTTPS 网站', link: '/use/configuration/others' },
           { text: '自动 TLS 与证书', link: '/use/configuration/advanced' },
@@ -74,7 +74,7 @@ export default defineConfig({
         { text: '常见问题与日志', link: '/problems/' },
         { text: '连接失败与延迟', link: '/problems/diagnose' },
         { text: '网站、DNS 与证书', link: '/problems/web' },
-        { text: '反馈与日志脱敏', link: '/problems/feedback' },
+        { text: '如何反馈问题', link: '/problems/feedback' },
       ] },
       { text: '更多资源', items: [
         { text: 'AI 阅读与知识库', link: '/ai/' },

@@ -1,14 +1,24 @@
 ---
-description: 配置 systemd、Docker、Windows WinSW 和 macOS launchd，检查启动结果并安全停用。
+description: 介绍 CPL、systemd、Docker、WinSW 及 launchd 的开机自启动配置方法。
 ---
 
-# FRPC 开机启动
+# FRPC 开机自启动
 
-设置开机自启前，先在前台启动并完成一次[外部访问验证](/use/#check)，再退出前台实例。**同一条隧道只由一个启动方式管理。** 以下示例使用当前 OpenFrpc 的 `--config` 参数，假设你已从面板取得兼容的完整本地配置文件 `frpc.toml`。请保留文件原始格式，切勿只改扩展名。
+::: tip 使用 CPL 跨平台启动器
+请前往「设置 → 启动器设置」，开启「开机自启动」及「开机时恢复上次运行的隧道」。[点此查看图文说明](/use/desktop-launcher#boot)。
+
+若已通过 CPL 配置开机自启动，无需再按下文为同一条隧道添加启动项。
+:::
+
+使用命令行客户端时，建议先手动启动 FRPC，确认[外网可以正常访问](/use/#check)后再退出，随后根据您的操作系统选择对应的配置方法。
+
+以下系统服务示例均使用本地配置文件 `frpc.toml`。请保留管理面板提供的配置格式，直接修改文件扩展名无法将 INI 配置转换为 TOML。
 
 ## Linux 下自启动 {#linux下自启动}
 
-以下适用于使用 systemd 的 Linux。首先[解压程序](/use/frpc#linux)，把配置放在同一工作目录，运行 `./frpc_linux_amd64 verify --config ./frpc.toml`。以下以新安装、专用账户 `frpc` 和 x86_64 为例，已有服务请先备份配置，复用合适的账户。
+这里以使用 systemd 的 Linux x86_64 系统为例。首先[下载并解压 FRPC](/use/frpc#linux)，将 `frpc.toml` 放入同一目录，执行 `./frpc_linux_amd64 verify --config ./frpc.toml` 检查配置文件。
+
+下列命令将创建用于运行 FRPC 的系统用户 `frpc`，并安装程序及配置文件。请先确认系统中 `nologin` 的路径。若已有对应用户，请跳过第一条命令。已有配置文件请先备份。
 
 ```bash
 sudo useradd --system --user-group --shell /usr/sbin/nologin frpc
@@ -17,7 +27,7 @@ sudo install -o root -g frpc -m 750 ./frpc_linux_amd64 /usr/local/bin/openfrpc
 sudo install -o root -g frpc -m 640 ./frpc.toml /etc/openfrp/frpc.toml
 ```
 
-确认系统的 `nologin` 路径。创建 `/etc/systemd/system/openfrp.service`，写入以下内容。若使用相对路径引用证书或日志，请核对工作目录和权限。
+创建 `/etc/systemd/system/openfrp.service`，写入以下内容。若使用相对路径引用证书或日志，请核对工作目录和权限。
 
 ```ini
 [Unit]
@@ -47,7 +57,13 @@ systemctl is-active openfrp
 sudo journalctl -u openfrp -n 50 --no-pager
 ```
 
-`active` 表示进程在运行，仍需确认面板在线和外部访问结果。只修改 TOML 时运行 `sudo systemctl restart openfrp`。修改服务文件后，先运行 `sudo systemctl daemon-reload`。停止并取消自动启动用 `sudo systemctl disable --now openfrp`，配置文件会保留。
+若第三条命令返回 `active`，则表示服务正在运行。请查看最后一条命令输出的日志，确认隧道是否已启动。
+
+| 操作 | 命令 |
+| --- | --- |
+| 修改 `frpc.toml` 后重启服务 | `sudo systemctl restart openfrp` |
+| 修改 `openfrp.service` 后重新加载 | 先执行 `sudo systemctl daemon-reload`，再重启服务 |
+| 停止服务并取消开机自启动 | `sudo systemctl disable --now openfrp`，该命令会保留配置文件 |
 
 ## Docker 下自启动 {#docker下自启动}
 
@@ -62,7 +78,7 @@ docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' of
 
 ## Windows 下自启动 {#windows下自启动}
 
-如果使用桌面启动器，优先检查其启动设置，不要另装重复服务。命令行用户可使用 [WinSW](https://github.com/winsw/winsw/releases)。以下以 WinSW 2.x 的独立包装方式为例。
+如需将命令行客户端作为 Windows 服务运行，可使用 [WinSW](https://github.com/winsw/winsw/releases)。以下以 WinSW 2.x 的独立包装方式为例。
 
 1. 新建固定目录，限制为管理员和服务账户可访问。放入解压后的 `frpc_windows_amd64.exe` 和已验证的 `frpc.toml`。
 2. 下载适合系统的 WinSW 发行版，重命名为 `openfrp.exe`。在同目录新建 `openfrp.xml`，内容如下。

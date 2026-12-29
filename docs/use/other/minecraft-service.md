@@ -4,9 +4,11 @@ description: 在 Velocity、BungeeCord 和 Paper 中配合 Proxy Protocol 获取
 
 # Minecraft 相关网络帮助
 
-如果只需要联机，请先阅读 [Minecraft 隧道配置](/use/configuration/minecraft)。仅在代理和后端版本均兼容时调整下列选项。
+::: tip 适用场景
+您已配置好 Minecraft 服务端，并且可以正常联机。如您仅需将服务端映射至外网，请直接参阅 [Minecraft 服务端配置](/use/configuration/minecraft)。
+:::
 
-以下示例适用于已经配置好 Minecraft 服务端并且能够正常联机的管理员。Proxy Protocol 用于传递连接来源，Geyser 用于跨版本联机，玩家身份验证由游戏服务端或代理负责。三个功能可以分别排查。
+本篇介绍如何通过 Proxy Protocol 获取玩家的真实 IP，以及使用 Geyser 时基岩版玩家的连接方式。玩家的身份验证仍由游戏服务端或代理负责。
 
 ## 关于 Proxy Protocol 的使用
 
@@ -18,7 +20,8 @@ description: 在 Velocity、BungeeCord 和 Paper 中配合 Proxy Protocol 获取
 
 #### **Velocity**
 
-打开`velocity.toml`文件,修改并保存:
+打开 `velocity.toml` 文件，找到 `[advanced]` 下的 `haproxy-protocol`，将其修改为 `true` 后保存。
+
 ```toml
 [advanced]
 connection-timeout = 5000
@@ -29,7 +32,8 @@ haproxy-protocol = true # 启用对 HAProxy 的兼容 (默认为Proxy-Protocol-V
 
 #### **BungeeCord**
 
-打开`config.yml`文件,修改并保存:
+打开 `config.yml` 文件，在对应的 `listeners` 配置中将 `proxy_protocol` 修改为 `true` 后保存。
+
 ```yaml
 listeners:
 - query_port: 25577
@@ -41,7 +45,7 @@ listeners:
 
 #### **Paper (游戏版本>=1.19 且单端模式)**
 
-打开`config/paper-global.yml`文件,修改并保存:
+打开 `config/paper-global.yml` 文件，将 `proxies` 下的 `proxy-protocol` 修改为 `true` 后保存。
 
 ```yaml
 # ...(略)
@@ -60,13 +64,13 @@ transport.proxyProtocolVersion = "v2"
 
 旧版 INI 的对应键为 `proxy_protocol_version = v2`。不要在同一文件中混用两种格式。
 
-### 开启后所有人都掉线了
+### 开启后玩家无法连接 {#开启后所有人都掉线了}
 
 1. 核对 FRPC 的目标端口确实是启用 Proxy Protocol 的游戏入口。
 2. 确认两端版本相符。普通游戏客户端直连仅接受代理头的端口也会失败，应从隧道外部入口验证。
 3. 若需恢复，先停止这条隧道，再在两端同时关闭该选项，恢复原有配置后重启。只关闭一端可能仍然无法连接。
 
-## Geyser JE+BE?
+## 使用 Geyser 实现 Java 版与基岩版互通 {#geyser-je-be}
 
 [Geyser](https://geysermc.org/) 让基岩版玩家加入 Java 服务端。支持的平台和安装方式见 [Geyser 安装指南](https://geysermc.org/wiki/geyser/setup/)。若 Java 版原本能加入，请保持该 TCP 隧道的设置不变。
 
@@ -74,10 +78,10 @@ transport.proxyProtocolVersion = "v2"
 - 将 UDP 隧道指向基岩入口。Java 玩家仍通过原有的 Java 入口加入。详见[两种游戏版本的连接方式](/use/configuration/minecraft#check)。
 - 仅基岩版失败时，查看 Geyser 日志。如果没有连接记录，先检查 UDP 与远程端口。如果已进入登录流程，检查服务端、插件和客户端版本，再检查认证设置。
 
-### 我可以与外置一起用吗？
+### 是否可以同时使用外置登录？ {#我可以与外置一起用吗}
 
 使用 Floodgate 或其他认证插件时，先按照相应项目的文档完成内网登录测试，再开放入口。认证、UUID 和密钥配置依代理、后端及插件版本而异。不要把后端服务器直接暴露到公网，也不要为解决超时关闭身份验证。
 
 - Velocity 管理员请查阅 [玩家信息转发文档](https://docs.papermc.io/velocity/player-information-forwarding/)。
-- 使用 Floodgate 时，请查看 [Floodgate 安装文档](https://geysermc.org/wiki/floodgate/setup/)。密钥文件只在你管理的受信任组件之间分发。
+- 使用 Floodgate 时，请查看 [Floodgate 安装文档](https://geysermc.org/wiki/floodgate/setup/)。密钥文件请仅提供给您所管理且需要使用该密钥的组件。
 - 涉及外置登录，请核对 [authlib-injector 项目文档](https://github.com/yushijinhun/authlib-injector/wiki) 与实际游戏版本。
