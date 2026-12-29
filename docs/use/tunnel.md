@@ -56,7 +56,7 @@ description: 按应用选择 TCP、UDP、HTTP 或 HTTPS，区分本地地址、�
 | --- | --- |
 | 隧道 ID `12345` | 使用 OpenFrpc 启动时填写 `-p 12345` |
 | 本地端口 `25565` | 对应服务端 `server.properties` 中的 `server-port` 配置项 |
-| 远程端口 `37658` | 玩家在游戏的「服务器地址」中填写 `node.example.com:37658` |
+| 远程端口 `37658` | 玩家在游戏的「服务器地址」中填写 `example.ofalias.com:37658` |
 
 **玩家只需知道连接地址。请勿将您的用户密钥（UserToken）提供给他人。**
 

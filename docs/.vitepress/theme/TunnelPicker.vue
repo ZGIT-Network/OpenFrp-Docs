@@ -4,8 +4,8 @@ import { computed, ref } from 'vue'
 const choices = [
   { title: '临时网页（HTTP）', protocol: 'TCP', port: 8088, address: 'http://node.example.com:37658/', path: '/use/' },
   { title: '已有 HTTPS 的网站', protocol: 'HTTPS', port: 443, address: 'https://app.example.com/', path: '/use/configuration/others' },
-  { title: 'Minecraft Java 版', protocol: 'TCP', port: 25565, address: 'node.example.com:37658', path: '/use/configuration/minecraft' },
-  { title: '基岩版 / Geyser', protocol: 'UDP', port: 19132, address: 'node.example.com（端口 37658）', path: '/use/configuration/minecraft' },
+  { title: 'Minecraft Java 版', protocol: 'TCP', port: 25565, address: 'example.ofalias.com:37658', path: '/use/configuration/minecraft' },
+  { title: '基岩版 / Geyser', protocol: 'UDP', port: 19132, address: 'example.ofalias.com（端口 39876）', path: '/use/configuration/minecraft' },
   { title: 'Terraria', protocol: 'TCP', port: 7777, address: 'node.example.com:37658', path: '/use/configuration/terraria' },
   { title: 'SSH', protocol: 'TCP', port: 22, address: 'ssh -p 37658 user@node.example.com', path: '/use/configuration/ssh' },
   { title: 'Windows 远程桌面', protocol: 'TCP', port: 3389, address: 'node.example.com:37658', path: '/use/configuration/rdp' }
