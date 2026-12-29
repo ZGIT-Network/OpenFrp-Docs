@@ -4,11 +4,23 @@ description: 排查域名不生效、证书错误、403、404、502、503、重�
 
 # 网页打不开或显示错误
 
-请先确认访问地址是否填写正确。以本地 HTTP 网站为例，使用普通 TCP 隧道时，访问地址为 `http://节点地址:远程端口/`。使用 HTTP 或 HTTPS 隧道时，请使用[隧道中绑定的域名](/use/configuration/others#设置解析)访问。
+## 隧道已启动，为什么网站无法访问？ {#protocol}
+
+请先查看 Frpc 日志中「启动成功」一行开头的隧道类型。
+
+| 隧道类型 | 访问地址示例 | 说明 |
+| --- | --- | --- |
+| `[http]` | `http://app.example.com/` | 使用绑定域名，确认已设置 CNAME |
+| `[https]` | `https://app.example.com/` | 检查站点或 Frpc 所用的证书 |
+| `[tcp]` | `https://app.example.com:37658/` | 先为网站配置 TLS，使用证书对应的域名及远程端口 |
+
+**中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量。** 若您在本地使用 HTTP，外网仍需通过 HTTP 访问，请[创建 HTTP 隧道并绑定域名](/use/#create)。若需保留 TCP 远程端口，请先[配置 TLS](/use/configuration/advanced#tcp-tls)。仅将地址栏中的 `http://` 改为 `https://` 无法使网站支持 HTTPS。
 
 以下命令均以 `app.example.com` 为例，请替换为您的域名。
 
 ## 域名不生效或解析到旧节点 {#dns}
+
+若日志中提示「检测到您的域名 … 未解析到节点域名」，请在域名解析控制台查看 CNAME 记录，并与[隧道详情](/use/configuration/others#设置解析)中的地址对照。若您已添加记录，请再查询解析结果。
 
 ```sh
 nslookup app.example.com

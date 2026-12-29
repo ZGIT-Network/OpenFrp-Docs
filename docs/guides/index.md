@@ -23,6 +23,8 @@ description: 按网站、游戏、语音、远程桌面、NAS、远程唤醒或�
 
 ## 发布网站
 
+中国大陆节点会屏蔽通过 TCP 隧道传输的明文 HTTP 流量。请使用 HTTP 或 HTTPS 隧道，若需使用 TCP 隧道，请先[配置 TLS](/use/configuration/advanced#tcp-tls)。所有穿透内容须符合[内容策略](https://www.openfrp.net/content/)。
+
 首先使用浏览器在内网访问您的网站，然后查看地址栏。常见的网址有以下两种。
 
 | 内网访问地址 | 本地地址 | 本地端口 |
@@ -86,8 +88,8 @@ X11 及 Wayland 所使用的远程桌面服务可能有所不同。请先确认�
 | 服务 | 常用端口 | 说明 |
 | --- | --- | --- |
 | Minecraft Java 游戏连接 | TCP 25565 | 分享[游戏隧道](/use/configuration/minecraft)的外部地址 |
-| Web 管理面板 | TCP 23333 | 仅管理员使用，按[HTTPS 网站](/use/configuration/advanced)配置并限制访问 |
-| 守护进程 | TCP 24444 | 仅限受信任的管理连接，避免直接公开管理接口 |
+| Web 管理面板 | 本地 HTTP 23333 | 仅管理员使用。外网请使用 [HTTPS 隧道及自动 TLS](/use/configuration/advanced)，并限制访问 |
+| 守护进程 | 本地 24444 | 仅供面板连接，请勿对外开放管理接口 |
 
 面板可以打开而终端无输出或上传失败时，先检查面板和守护进程的连接，再检查浏览器中的 [WebSocket 和混合内容](/problems/web#ws)。不同版本默认值可能变化，以启动日志为准。
 

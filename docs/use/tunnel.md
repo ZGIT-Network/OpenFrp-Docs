@@ -8,15 +8,22 @@ description: 按应用选择 TCP、UDP、HTTP 或 HTTPS，区分本地地址、�
 
 在下方选择您需要映射的服务及 FRPC 的运行位置，即可查看填写示例。
 
+::: warning 中国大陆节点使用说明
+中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量。发布网站请使用 HTTP、HTTPS 隧道，或为 TCP 隧道映射的网站[配置 TLS](/use/configuration/advanced#tcp-tls)。此限制针对 HTTP 流量，游戏、SSH 等服务请根据实际协议选择隧道。
+
+请先阅读[内容策略](https://www.openfrp.net/content/)，并遵守所选节点的实名、备案及用途限制。
+:::
+
 <TunnelPicker />
 
 ## 按用途选协议 {#protocol}
 
 | 用途 | 隧道类型 | 常见本地端口 | 访问者使用 |
 | --- | --- | --- | --- |
-| 临时展示无敏感数据的网页 | TCP | 8088 | `http://节点地址:远程端口/` |
-| 绑定域名的普通网站 | HTTP | 80 | `http://绑定域名/` |
-| 绑定域名的加密网站 | HTTPS | 443 或配置自动 TLS 的 HTTP 端口 | `https://绑定域名/` |
+| 绑定域名的 HTTP 网站 | HTTP | 80 或网站实际端口，如 8088 | `http://绑定域名/` |
+| 本地已提供 HTTPS | HTTPS | 443 或网站实际 HTTPS 端口 | `https://绑定域名/` |
+| 本地 HTTP，外网 HTTPS | HTTPS，配置自动 TLS 及证书 | 本地 HTTP 端口，如 8088 | `https://绑定域名/` |
+| 需使用远程端口访问的 HTTPS 网站 | TCP，网站已启用 TLS | 例如 443 | `https://证书对应的域名:远程端口/` |
 | Minecraft Java 版独立服务器 | TCP | 25565 | `节点地址:远程端口` |
 | Minecraft 基岩版或 Geyser 入口 | UDP | 19132 | 分开填写节点地址和远程端口 |
 | Terraria | TCP | 7777 | 在游戏中填写节点地址和远程端口 |
@@ -27,9 +34,9 @@ description: 按应用选择 TCP、UDP、HTTP 或 HTTPS，区分本地地址、�
 
 ### 映射网站时，TCP 和 HTTP 隧道有什么区别？
 
-以 `http://127.0.0.1:8088/` 为例，使用普通 TCP 隧道时，访问地址为 `http://节点地址:远程端口/`，无需自备域名。此时访问网站仍使用明文 HTTP。
+使用 HTTP 或 HTTPS 隧道时，节点根据请求的域名区分不同的网站。您需要[绑定域名并设置解析](/use/configuration/others)，访问时无需填写远程端口。
 
-使用 HTTP 或 HTTPS 隧道时，节点根据访问的域名区分不同的网站。您需要[绑定域名并设置解析](/use/configuration/others)，访问时无需填写远程端口。
+使用 TCP 隧道时，节点通过远程端口区分隧道。以本地网站 `http://127.0.0.1:8088/` 为例，若使用中国大陆节点并希望保留远程端口，请先[配置自动 TLS 及证书](/use/configuration/advanced#tcp-tls)，再通过 `https://app.example.com:37658/` 访问。
 
 ### 如何测试 UDP 隧道？
 

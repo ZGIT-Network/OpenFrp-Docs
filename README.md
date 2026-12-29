@@ -26,6 +26,12 @@ yarn docs:preview --port 4173
 3. 命令注明系统、架构、适用版本和预期结果。分享前删除私钥、账号、授权头、二维码、真实连接参数及其他敏感信息。
 4. 运行构建与检查，核对相关教程、深浅色模式和移动端，再提交分支供审阅。
 
+## 发布示例及日志
+
+- 网站教程请遵守 [OpenFrp 内容策略](https://www.openfrp.net/content/)。中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量，请使用 HTTP、HTTPS 隧道或已配置 TLS 的网站示例。涉及域名、端口的截图请与正文一并核对。
+- 日志以 OpenFrp 发行的 Frpc 为准，请注明 `--version` 的输出。可省略时间、源码位置、RunID 等信息，保留隧道类型、启动结果和报错原因。上游客户端的提示请单独注明。
+- 本机测试时请说明 Frpc、服务端及本地应用的运行位置。本机连接成功只能确认客户端的行为，节点规则以平台公布的要求为准。
+
 ## Markdown 与 AI 入口
 
 构建钩子根据 VitePress 收录的页面生成 `/llms.txt`、`/llms-full.txt` 和与源文件同路径的单页 Markdown。旧版 INI 参数只列入历史资料。站点地图由 VitePress 生成。默认来源是 `https://docs.openfrp.net`，Vercel 分支预览优先使用当前部署的地址，独立部署可在构建与检查时指定相同的 `DOCS_ORIGIN`。

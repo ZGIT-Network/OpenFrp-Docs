@@ -6,7 +6,7 @@ description: 介绍 CPL 跨平台启动器的安装、Frpc 配置、账号登录
 
 使用 CPL 启动隧道时，您可以直接登录 OpenFrp 账号，无需手动填写 UserToken。
 
-本文以 [CPL v0.10.1](https://github.com/ZGIT-Network/OpenFrp-CrossPlatformLauncher/releases/tag/v0.10.1) 为例。首次启动截图来自 Linux 版，其余操作截图使用同版本的测试环境，图中的节点、隧道及日志仅供参考。
+本文以 [CPL v0.10.1](https://github.com/ZGIT-Network/OpenFrp-CrossPlatformLauncher/releases/tag/v0.10.1) 为例。首次启动截图来自 Linux 版，其余操作截图来自同版本的测试环境，使用示例节点及域名。运行日志中的启动提示取自 OpenFrp 发行的 Frpc。
 
 ## 下载启动器
 
@@ -61,11 +61,18 @@ description: 介绍 CPL 跨平台启动器的安装、Frpc 配置、账号登录
 
 此处以[入门教程中的测试页面](/use/#local)为例。首先在本机访问 `http://127.0.0.1:8088/`，确认页面显示 `OpenFrp OK`。
 
-点击左侧「新建隧道」，根据节点介绍选择允许建站且支持 TCP 的节点，随后会弹出如下窗口。
+点击左侧「新建隧道」，选择允许建站且支持 HTTP 的节点。
 
-![新建 web-demo，类型 TCP，本地地址 127.0.0.1，本地端口 8088，远程端口留空](./image/cpl/create.png)
+::: warning 注意
+中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量。映射网站请使用 HTTP 或 HTTPS 隧道，使用 TCP 隧道时需[配置 TLS](/use/configuration/advanced#tcp-tls)。请遵守节点的实名、备案要求及[内容策略](https://www.openfrp.net/content/)。
+:::
 
-如上图所示，隧道名称填写 `web-demo`，隧道类型选择 `TCP`，本地地址填写 `127.0.0.1`，本地端口填写 `8088`。远程端口留空时将随机分配。确认无误后点击右下角「创建」。
+![CPL 新建 HTTP 隧道，填写本地地址、端口及绑定域名](./image/cpl/create.png)
+
+1. 隧道名称填写 `web-demo`，隧道类型选择 `HTTP`。
+2. 本地地址填写 `127.0.0.1`，本地端口填写 `8088`。
+3. 在「绑定域名」中输入您自己的域名，按回车确认。这里以 `app.example.com` 为例。
+4. 点击右下角「创建」，随后按[域名解析教程](/use/#dns)添加 CNAME 记录。
 
 > 若您需要映射游戏服务端，请根据服务端配置填写本地端口，并选择对应的[隧道类型](/use/tunnel#protocol)。
 
@@ -73,11 +80,11 @@ description: 介绍 CPL 跨平台启动器的安装、Frpc 配置、账号登录
 
 点击左侧「隧道管理」，找到需要启动的隧道，点击该隧道右下角的开关。
 
-![左边的 web-demo 已在本机运行，右边的 mc-java 还没启动](./image/cpl/started.png)
+![左侧为已启动的 HTTP 隧道，右侧为已停止的 TCP 游戏隧道](./image/cpl/started.png)
 
-如上图所示，`web-demo` 的状态为「本机运行中」，`mc-java` 的状态为「已停止」。点击「远程地址」右侧的 `node.example.com:37658` 即可复制连接地址。
+如上图所示，`web-demo` 的状态为「本机运行中」。点击「远程地址」右侧的 `app.example.com` 即可复制域名。待解析生效后，使用浏览器访问 `http://app.example.com/`。
 
-本例映射的是 HTTP 网站，访问时需在复制的地址前加上 `http://`，即 `http://node.example.com:37658/`。请将示例地址替换为您实际复制的地址，再[使用外网访问](/use/#check)。
+右侧的 `mc-java` 是另一条用于 Minecraft 联机的 TCP 隧道。启动后，玩家需在游戏中填写 `node.example.com:39876`。请注意两种隧道的连接地址有所区别。
 
 如需停止该隧道，再次点击开关即可。您也可以点击「批量操作」，勾选多条隧道后一并启动、停止或复制地址。
 
@@ -87,7 +94,9 @@ description: 介绍 CPL 跨平台启动器的安装、Frpc 配置、账号登录
 
 ![运行日志中显示隧道 12345 启动成功](./image/cpl/logs.png)
 
-日志中出现 `start proxy success` 表示隧道启动成功。若仍无法访问，请在外网连接一次，同时查看新增的日志。若此时出现 `connect to local service`，请参阅[无法连接到本地服务](/problems/#无法连接到本地服务)。
+日志中的「开始启动隧道」由 CPL 输出。随后出现的 `[http] 隧道 [web-demo] 启动成功` 为 Frpc 返回的启动结果。请按该行中「请使用」后给出的网址访问。
+
+如外网连接时新增了 `无法连接到本地服务` 的提示，请检查网站是否仍在运行，详见[无法连接到本地服务](/problems/#无法连接到本地服务)。
 
 点击右上角的「保存日志」可导出日志文件。反馈问题前，请先[移除日志中的密钥及个人信息](/problems/feedback)。
 
@@ -110,7 +119,7 @@ description: 介绍 CPL 跨平台启动器的安装、Frpc 配置、账号登录
 | 问题 | 解决方法 |
 | --- | --- |
 | 登录后找不到已创建的隧道 | 确认登录的账号与管理面板一致。在「隧道管理」中清空搜索框，选择「全部协议」及「全部状态」，点击右上角的刷新按钮 |
-| 启动隧道后开关自动关闭 | 查看[运行日志](#logs)。如提示 `proxy conflict`，请检查其他电脑、NAS 或系统服务是否已启动了同一条隧道 |
+| 启动隧道后开关自动关闭 | 查看[运行日志](#logs)。如提示「启动失败」且包含 `already exists` 或 `proxy conflict`，请检查其他电脑、NAS 或系统服务是否已启动了同一条隧道 |
 | 登录页面空白 | 请先使用浏览器访问[管理面板](https://console.openfrp.net/)，并检查系统时间。Windows 用户还需确认是否已安装 WebView2 |
 | 未连接到守护进程 | 从系统托盘彻底退出启动器后重新打开。若文件被安全软件隔离，请检查下载来源、数字签名及检测记录，保留相关提示并[反馈给我们](/problems/feedback) |
 

@@ -4,6 +4,10 @@ description: 比较 X-Forwarded-For 与 Proxy Protocol，了解代理信任边�
 
 # 获取访问者真实 IP 与 Proxy Protocol
 
+本篇介绍如何将访问者的 IP 地址传递给本地服务。Proxy Protocol 不提供网站 TLS 加密，也不允许您对外提供正向代理服务。请遵守[内容策略](https://www.openfrp.net/content/)。
+
+使用中国大陆节点时，TCP 隧道中的明文 HTTP 流量会被屏蔽。映射网站请使用 HTTP、HTTPS 隧道或[配置 TLS](/use/configuration/advanced#tcp-tls)。
+
 普通转发时，应用看到的来源可能是 FRPC 的地址。需要按来源记录日志或限流时，先检查应用支持的协议，并限制只有可信代理可以访问接收转发信息的监听端口。
 
 ## 获取访问者的真实 IP

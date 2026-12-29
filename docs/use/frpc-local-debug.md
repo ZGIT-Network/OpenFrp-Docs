@@ -91,7 +91,11 @@ printf '%s\n' "$frpc"
 
 ## 3. 准备一条测试隧道
 
-在管理面板的「隧道管理」中选用已有测试隧道，或者创建一条专门用于这次联调的隧道。把本地地址、端口和协议填成第 1 步验证过的值，并记下 **隧道 ID** 和面板给出的外部访问地址。若选择 HTTP 或 HTTPS 隧道，按 [Web 应用配置指南](/use/configuration/others) 核对节点协议、域名及账号条件。向他人开放前，确认接收对象、可访问内容及应用侧的访问控制。
+本例中的 `http://127.0.0.1:5173/health` 是本地测试地址。若要将测试地址提供给外网用户，建议创建 HTTPS 隧道，绑定您用于测试的域名，并为本地 HTTP 服务[配置自动 TLS 及证书](/use/configuration/advanced)。本地端口仍填写 `5173`。
+
+中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量，临时预览及 Webhook 同样适用。若需保留 TCP 远程端口，请[配置 TLS](/use/configuration/advanced#tcp-tls)。外网仅需 HTTP 时，请创建 HTTP 隧道并绑定域名。
+
+请记录隧道 ID，按[网站配置指南](/use/configuration/others)设置域名解析，确认开发服务器仅允许所需域名及用户访问。请勿公开调试控制台、配置文件及项目源码。穿透内容须符合[内容策略](https://www.openfrp.net/content/)。
 
 应用代用户新建隧道时，先按 [公开 API 文档](https://github.com/ZGIT-Network/OPENFRP-APIDOC) 发起远程安全登录。把返回的 `authorization_url` 交给用户，用户在官方页面确认授权。应用按文档轮询取得有效的 `Authorization` 后，查询用户可用的节点并调用 `POST /frp/api/newProxy`。创建后调用 `POST /frp/api/getUserProxies`，核对本次隧道并读取 `data.list[].id`。等待授权期间先暂停创建。授权到期或用户拒绝时结束本次操作。已有有效授权的应用可以在用户授予的范围内使用现有会话。
 
@@ -115,7 +119,7 @@ Linux 或 macOS 示例使用已准备好的 `user_token` 和 `proxy_id`。
 
 ## 5. 验证外部访问并结束联调
 
-1. 查看 FRPC 的前台输出并在面板确认这条隧道在线。随后从目标访问者所在的网络，用面板显示的外部域名、端口和协议请求测试路径。若有 HTTPS，核对证书、状态码和响应内容。
+1. 查看[运行日志](/use/frpc#logs)，确认对应的隧道显示「启动成功」。若使用 HTTPS 隧道，绑定域名为 `app.example.com`，请从外网访问 `https://app.example.com/health`，检查证书、状态码及返回内容。
 2. Web 预览需要热更新时，用浏览器开发者工具检查资源加载和 WebSocket 连接。Webhook 联调用服务商的测试事件，核对签名校验及处理结果。HTTP 首页可以打开时，仍需分别验证这些应用功能。
 3. 完成后在启动 FRPC 的终端按 `Ctrl+C`。如果本次使用独立容器，停止该容器。复查隧道状态和外部入口，按需在面板停用或移除这次创建的测试隧道。
 
@@ -124,9 +128,10 @@ Linux 或 macOS 示例使用已准备好的 `user_token` 和 `proxy_id`。
 | 现象 | 优先检查 |
 | --- | --- |
 | 本地请求失败 | 应用是否已启动、监听地址和端口是否正确、FRPC 所在网络能否访问应用 |
-| FRPC 连不上节点 | [节点状态](https://frptz.com/status/of)、本机网络、认证信息和节点限制 |
-| `proxy conflict` 或 `multi-instance racing` | 其他设备、启动器或容器是否已运行同一隧道 |
-| 面板在线，外部入口打不开 | 实际外部域名与端口、DNS、HTTPS 证书、应用的 Host 校验及代理设置 |
+| `无法连接到节点` 或 `首次连接节点失败` | [节点状态](https://frptz.com/status/of)、本机网络、认证信息和节点限制 |
+| `启动失败`，提示 `already exists` 或 `proxy conflict` | 其他设备、启动器或容器是否已运行同一隧道 |
+| `无法连接到本地服务` | 从运行 Frpc 的环境访问第一步中的测试地址，核对本地 IP 及端口 |
+| 面板在线，但外网无法访问 | 实际外部域名与端口、DNS、HTTPS 证书、应用的 Host 校验及代理设置 |
 | 页面正常，热更新或回调失败 | 浏览器的 WebSocket 地址、回调路径、签名校验及应用日志 |
 
 反馈问题时，附上平台、FRPC 版本、隧道协议、失败阶段、时间和最小日志片段。先去除用户密钥、API 授权头、Cookie、证书私钥和用户数据。更多错误信息见 [常见问题](/problems/)。

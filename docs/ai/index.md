@@ -21,6 +21,12 @@ description: 获取单页 Markdown、llms.txt 和整站文本，用于 AI 问答
 
 文档索引及正文随本站构建一并更新。节点状态、账号权限及软件版本请以管理面板和客户端中显示的信息为准。
 
+## 使用前请注意
+
+请说明使用的节点地区、隧道类型及 Frpc 版本。中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量，映射网站请使用 HTTP、HTTPS 隧道或[配置 TLS](/use/configuration/advanced#tcp-tls)。使用任何节点均须遵守[内容策略](https://www.openfrp.net/content/)。
+
+OpenFrp 发行版的[运行日志](/use/frpc#logs)与上游客户端有所不同。例如「登入成功」表示已登录节点，请继续提供对应隧道的启动结果及报错原因。
+
 ## 提问示例 {#ask}
 
 以「宿主机可以访问网站，Docker 中的 FRPC 却提示无法连接到本地服务」为例，您可以复制 [Docker 配置说明](/use/configuration/docker)及[本地服务的检查方法](/problems/diagnose#local)，并附上以下信息。
@@ -32,9 +38,9 @@ description: 获取单页 Markdown、llms.txt 和整站文本，用于 AI 问答
 ```text
 我的系统是 Linux x86_64，FRPC 在 Docker 容器中运行，网络模式为 bridge。
 网站搭建在宿主机上，在宿主机访问 http://127.0.0.1:8088/ 正常。
-我创建了一条 TCP 隧道，管理面板显示在线。
+我创建了一条 HTTP 隧道，已绑定域名并设置 CNAME，管理面板显示在线。
 从外网访问时，FRPC 的日志中出现以下报错。
-connect to local service [127.0.0.1:8088] error: connection refused
+[web-demo] 无法连接到本地服务 [127.0.0.1:8088] error: dial tcp 127.0.0.1:8088: connect: connection refused
 
 这里的 127.0.0.1 指的是宿主机还是容器？
 请根据所附的 OpenFrp 文档说明本地地址应如何填写，并注明对应章节。

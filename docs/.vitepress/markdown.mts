@@ -22,7 +22,7 @@ function cleanBody(body: string, url: string) {
   return body.split('\n').map(line => {
     if (/^\s*```/.test(line)) fenced = !fenced
     if (fenced || /^\s*```/.test(line)) return line
-    if (/^\s*(?:<TunnelPicker|\[\[TOC\]\])/.test(line)) return ''
+    if (/^\s*(?:<TunnelPicker|<span id="[^"]+"><\/span>|\[\[TOC\]\])/.test(line)) return ''
     return line
       .replace(/^:::\s*(tip|warning|danger|info)\s*(.*)$/, (_, type, title) =>
         '> **' + (title || ({ tip: '提示', warning: '注意', danger: '安全警告', info: '说明' } as Record<string,string>)[type]) + '**')
@@ -51,7 +51,7 @@ export async function publishMarkdown({ srcDir, outDir, pages }: SiteConfig) {
     const body = file === 'index.md'
       ? cleanBody(source, url).replace(/^# /gm, '## ').replace(/\n(?:[ \t]*\n)+/g, '\n\n')
       : cleanBody(source, url).replace(/^# .+\n/, '').trim()
-    const article = '# ' + title + '\n\n> ' + description + '\n\n[网页原文](' + url + ')\n\n' + body + '\n'
+    const article = '# ' + title + '\n\n> ' + description + '\n\n[网页原文](' + url + ') · [内容策略](https://www.openfrp.net/content/)\n\n' + body + '\n'
     const target = join(outDir, file)
     await mkdir(dirname(target), { recursive: true })
     await writeFile(target, article)
@@ -61,7 +61,11 @@ export async function publishMarkdown({ srcDir, outDir, pages }: SiteConfig) {
     if (group !== '历史资料') full.push(article)
   }
 
-  const intro = '# OpenFrp 官方文档\n\n> OpenFrp 内网穿透使用与排障。请按操作系统、客户端版本和协议选择说明。不要索取密码、用户密钥或完整配置。'
+  const intro = [
+    '# OpenFrp 官方文档',
+    '> 请以 OpenFrp 发行版的[运行日志](' + origin + '/use/frpc.md)为准。「登入成功」仅表示已连接节点，请继续查看每条隧道的启动结果。请勿索取用户密钥、密码或完整配置。',
+    '> 中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量。发布网站请使用 HTTP、HTTPS 隧道，或为 TCP 隧道映射的网站[配置 TLS](' + origin + '/use/configuration/advanced.md)。所有穿透内容均须符合[内容策略](https://www.openfrp.net/content/)。'
+  ].join('\n\n')
   const index = [intro, '## 汇总\n\n- [全部现行文档](' + origin + '/llms-full.txt)']
   for (const key of ['入门', '客户端与部署', '场景与应用', '常见问题与排障', 'AI 阅读', '历史资料']) {
     if (groups.has(key)) index.push('## ' + key + '\n\n' + groups.get(key)!.join('\n'))

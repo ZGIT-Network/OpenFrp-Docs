@@ -2,13 +2,15 @@
 import { computed, ref } from 'vue'
 
 const choices = [
-  { title: '临时网页（HTTP）', protocol: 'TCP', port: 8088, address: 'http://node.example.com:37658/', path: '/use/' },
+  { title: 'HTTP 网站（绑定域名）', protocol: 'HTTP', port: 8088, address: 'http://app.example.com/', path: '/use/' },
   { title: '已有 HTTPS 的网站', protocol: 'HTTPS', port: 443, address: 'https://app.example.com/', path: '/use/configuration/others' },
   { title: 'Minecraft Java 版', protocol: 'TCP', port: 25565, address: 'example.ofalias.com:37658', path: '/use/configuration/minecraft' },
   { title: '基岩版 / Geyser', protocol: 'UDP', port: 19132, address: 'example.ofalias.com（端口 39876）', path: '/use/configuration/minecraft' },
   { title: 'Terraria', protocol: 'TCP', port: 7777, address: 'node.example.com:37658', path: '/use/configuration/terraria' },
   { title: 'SSH', protocol: 'TCP', port: 22, address: 'ssh -p 37658 user@node.example.com', path: '/use/configuration/ssh' },
-  { title: 'Windows 远程桌面', protocol: 'TCP', port: 3389, address: 'node.example.com:37658', path: '/use/configuration/rdp' }
+  { title: 'Windows 远程桌面', protocol: 'TCP', port: 3389, address: 'node.example.com:37658', path: '/use/configuration/rdp' },
+  { title: '本地 HTTP，外网 HTTPS', protocol: 'HTTPS', port: 8088, address: 'https://app.example.com/', path: '/use/configuration/advanced', tls: true },
+  { title: 'HTTPS 网站（带远程端口）', protocol: 'TCP', port: 443, address: 'https://app.example.com:37658/', path: '/use/configuration/advanced#tcp-tls', tls: true }
 ]
 const selected = ref(0)
 const local = ref('127.0.0.1')
@@ -35,6 +37,12 @@ const service = computed(() => choices[selected.value])
       <dt>隧道类型</dt><dd>{{ service.protocol }}</dd>
       <dt>本地地址</dt><dd v-if="local">{{ local }}</dd><dd v-else><a href="/use/configuration/docker#address">查看 Docker 网络配置</a></dd>
       <dt>本地端口</dt><dd>{{ service.port }}</dd>
+      <template v-if="service.protocol === 'HTTP' || service.protocol === 'HTTPS'">
+        <dt>绑定域名</dt><dd>app.example.com</dd>
+      </template>
+      <template v-if="service.tls">
+        <dt>TLS</dt><dd>{{ service.protocol === 'TCP' ? '本地网站已配置 HTTPS' : '在 Frpc 中配置自动 TLS 及证书' }}</dd>
+      </template>
       <dt>外网访问</dt><dd>{{ service.address }}</dd>
     </dl>
     <small>以上地址及端口仅供参考。<a :href="service.path">查看对应教程</a></small>

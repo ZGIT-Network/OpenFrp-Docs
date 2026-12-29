@@ -16,11 +16,20 @@ const ids = new Map()
 const failures = new Set()
 let links = 0
 
+// Keep standalone exports and AI indexes consistent with the website examples.
+const policy = 'https://www.openfrp.net/content/'
+for (const doc of [index, full]) {
+  assert.ok(doc.includes(policy) && doc.includes('中国大陆节点') && doc.includes('明文 HTTP'))
+}
+
 for (const file of pages) {
   const html = read(file)
   const md = file.replaceAll('\\', '/').replace(/\.html$/, '.md')
   const url = '/' + md.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
   const body = read(md)
+  assert.ok(body.includes(policy), 'Missing content policy in ' + md)
+  // A public HTTP URL with a node port is not a valid mainland web example.
+  assert.doesNotMatch(body, /http:\/\/(?:node\.example\.com|节点地址|节点域名|example\.ofalias\.com):/i, md)
   ids.set(url, new Set(Array.from(html.matchAll(/\sid="([^"]+)"/g), m => m[1])))
   assert.ok(html.includes('type="text/markdown"') && html.includes('href="/' + md + '"'), md)
   assert.ok(index.includes('](' + origin + '/' + md + ')'), 'Missing index entry ' + md)

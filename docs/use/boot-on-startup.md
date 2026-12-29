@@ -57,7 +57,7 @@ systemctl is-active openfrp
 sudo journalctl -u openfrp -n 50 --no-pager
 ```
 
-若第三条命令返回 `active`，则表示服务正在运行。请查看最后一条命令输出的日志，确认隧道是否已启动。
+若第三条命令返回 `active`，表示系统服务正在运行。请在最后一条命令输出的[运行日志](/use/frpc#logs)中查看对应隧道是否显示「启动成功」。若提示 `AutoTLS 初始化失败`，请检查证书文件是否位于 `WorkingDirectory` 所指定的目录，且用户 `frpc` 有读取权限。
 
 | 操作 | 命令 |
 | --- | --- |

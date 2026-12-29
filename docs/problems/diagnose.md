@@ -8,9 +8,9 @@ description: 从本地服务到节点、外部网络逐步检查，定位连接�
 
 | 报错或现象 | 相关说明 |
 | --- | --- |
-| `connect to local service`、`connection refused` | [本地服务](#local) |
-| `login to server failed`、隧道离线 | [客户端和节点](#offline) |
-| `proxy conflict`、隧道频繁掉线 | [重复启动](#duplicate) |
+| `无法连接到本地服务` | [本地服务](#local) |
+| `无法连接到节点`、`首次连接节点失败` | [客户端和节点](#offline) |
+| `already exists`、`proxy conflict` | [重复启动](#duplicate) |
 | 隧道在线，但外网连接超时 | [外部地址](#external) |
 | 游戏卡顿或文件传输速度较慢 | [延迟和速率](#slow) |
 
@@ -66,9 +66,9 @@ UDP 端口绑定成功只表示本机有进程占用它。用相应版本的游�
 
 若仅在单位或校园网络下无法连接，请联系网络管理员，确认当前网络是否允许使用内网穿透。
 
-## 3. 隧道重复启动（proxy conflict） {#duplicate}
+## 3. 隧道重复启动或重名 {#duplicate}
 
-例如，您已在 NAS 上设置了开机自启动，又在电脑上通过 CPL 启动了同一条隧道，此时就可能提示 `proxy conflict`。
+例如，您已在 NAS 上设置了开机自启动，又在电脑上通过 CPL 启动了同一条隧道，此时可能提示 `proxy conflict`。若日志中显示 `启动失败: proxy [名称] already exists`，还请检查是否有其他同名隧道。
 
 请检查系统托盘、终端、系统服务及其他设备上是否已经运行了这条隧道。若提示 `multi-instance racing`，建议先在本机查看 FRPC 进程。
 
@@ -94,7 +94,7 @@ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
 
 | 隧道类型 | 连接方式 |
 | --- | --- |
-| TCP | 使用 `节点地址:远程端口` 连接。映射 HTTP 网站时，地址前需加上 `http://` |
+| TCP | 游戏等服务使用 `节点地址:远程端口` 连接。映射网站时，请注意[中国大陆节点对明文 HTTP 的限制](/problems/#mainland-http)，配置 TLS 后使用 `https://证书对应的域名:远程端口/` 访问 |
 | UDP | 使用对应的游戏或客户端连接。请确认节点支持 UDP，并检查服务端的监听端口及客户端填写的远程端口 |
 | HTTP 或 HTTPS | 使用隧道中绑定的域名访问。请注意网址开头的协议，并检查[域名解析及证书](/problems/web) |
 

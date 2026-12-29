@@ -96,8 +96,68 @@ if (!$env:OPENFRP_TOKEN) { throw '请先在本机设置用户密钥' }
 | `--user`、`-u` | 指定 OpenFrp 用户密钥，不能用登录密码或 API 授权头代替 |
 | `--remote-proxy`、`-p` | 选择要启动的隧道 ID |
 | `--config` | 指定本地配置文件路径 |
+| `--force-tls` | 强制使用 TLS 连接节点。网站对外提供 HTTPS 请另行[配置网站证书](/use/configuration/advanced) |
 | `--debug` | 输出调试日志，反馈前请移除密钥等敏感信息 |
 | `--disable-log-color` | 关闭控制台日志颜色，便于查看文本 |
+
+## 查看运行日志 {#logs}
+
+以下为 OpenFrp 发行版 `OF_0.72.1_e260f95c_261204`（Linux AMD64）在本地测试时的输出。为便于阅读，省略了时间、日志级别及源码位置等信息，RunID 已用省略号代替。节点返回的地址及报错内容会有所不同。
+
+### 连接节点及注册隧道
+
+```text
+正在尝试连接到节点 [frpc.toml](tcp)
+登入成功: RunID: […]
+正在注册隧道: [be-demo mc-java web-demo web-port web-tls]
+```
+
+- 第一行的 `(tcp)` 表示 Frpc 连接节点时使用的传输协议。即使您创建的是 HTTP 或 UDP 隧道，此处也可能显示 `(tcp)`。
+- `登入成功` 表示 Frpc 已登录节点。其中的 RunID 用于标识本次连接，不能作为隧道 ID 填入 `-p`。
+- `正在注册隧道` 后列出的是隧道名称。若您同时启动了多条隧道，请分别查看每条隧道的启动结果。
+
+### 隧道启动成功
+
+```text
+[http] 隧道 [web-demo] 启动成功, 请使用 [http://app.example.com] 来连接服务.
+[https] 隧道 [web-tls] 启动成功, 请使用 [https://app.example.com] 来连接服务.
+[tcp] 隧道 [mc-java] 启动成功, 请使用 [127.0.0.1:39876] 来连接服务.
+[udp] 隧道 [be-demo] 启动成功, 请使用 [127.0.0.1:39201] 来连接服务.
+[tcp] 隧道 [web-port] 启动成功, 请使用 [127.0.0.1:37658] 来连接服务.
+```
+
+上述测试中，客户端与服务端均在本机运行，故 TCP 及 UDP 隧道地址显示为 `127.0.0.1`。连接 OpenFrp 节点时，请以您日志中的地址或[隧道详情](/use/manage#details)为准。
+
+HTTP 及 HTTPS 隧道的日志中会显示访问网址。TCP 隧道显示的是地址及端口。中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量。若使用 TCP 隧道映射网站，请先[配置 TLS](/use/configuration/advanced#tcp-tls)，使用与证书匹配的域名及 `https://` 访问。请遵守[内容策略](https://www.openfrp.net/content/)。
+
+### 隧道启动失败
+
+```text
+[mc-other] 隧道已暂停，将在 5m0s 后自动探测，第 1 次失败: port already used
+[tcp] 隧道 [mc-other] 启动失败: port already used
+```
+
+本例中，节点上的远程端口已被占用。`5m0s` 是该次提示中的等待时间。请先按[服务端端口被占用](/problems/#服务端端口被占用)处理，其他隧道仍可正常运行。
+
+### 隧道启动后又出现报错
+
+请注意日志中的隧道名称和报错地址。例如，若本地网站已停止，外网用户访问时可能出现以下提示。
+
+```text
+[web-demo] 无法连接到本地服务 [127.0.0.1:8088] error: dial tcp 127.0.0.1:8088: connect: connection refused
+```
+
+此时 Frpc 已收到访问请求，但无法连接本地 `8088` 端口。请检查[本地服务是否已启动](/problems/#无法连接到本地服务)。
+
+若断开的是 Frpc 与节点之间的连接，则会出现类似以下提示。
+
+```text
+[frpc.toml](tcp) 已断开, 正在尝试重连...
+正在尝试连接到节点 [frpc.toml](tcp)
+无法连接到节点: dial tcp 127.0.0.1:17401: connect: connection refused
+```
+
+这里的 `127.0.0.1:17401` 为本地测试时使用的节点地址及端口。两条报错均包含 `connection refused`，但本次连接失败的是节点。请查看[节点状态](https://frptz.com/status/of)，并留意后续是否重新出现「登入成功」及各隧道的启动结果。
 
 ## 本地配置文件 {#config}
 
@@ -109,11 +169,21 @@ chmod 600 ./frpc.toml
 ./frpc_linux_amd64 --config ./frpc.toml
 ```
 
-在 Linux AMD64 发行版 `OF_0.72.1_e260f95c_261204` 上，`verify --config` 读取指定文件并在通过时显示 `syntax is ok`。该版本帮助中 `-c` 对应 `--nc`，使用 `verify -c` 仍可能读取默认的 `./frpc.ini`。不同发行版请先核对 `--help`。
+若第二条命令输出如下内容，则表示配置文件语法检查通过。
 
-`syntax is ok` 仅表示配置文件语法正确。运行最后一条命令启动 FRPC 后，请在管理面板查看隧道是否在线，并[从外网访问一次](/use/#check)。如需停止，在当前窗口按 `Ctrl+C` 即可。
+```text
+frpc: the configuration file ./frpc.toml syntax is ok
+```
 
-使用本地配置文件时，若您在管理面板中修改了隧道，请一并修改本地配置文件，随后重新启动 FRPC。
+此时尚未连接节点，请执行第三条命令启动 Frpc。按[运行日志](#logs)中的提示确认隧道已启动，随后从外网访问。前台运行时，按 `Ctrl+C` 即可退出。
+
+::: warning 提示 open ./frpc.ini: no such file or directory
+OpenFrp 发行版 `OF_0.72.1_e260f95c_261204` 的 `-c` 对应 `--nc`。例如，执行 `verify -c ./frpc.toml` 时，客户端仍会尝试读取默认的 `./frpc.ini`。请使用完整参数 `--config` 指定配置文件。
+
+如您使用其他版本，请先执行 `--help` 查看参数说明。
+:::
+
+使用本地配置文件时，若在管理面板中修改了隧道，请一并修改本地配置文件，随后重新启动 Frpc。
 
 ## Docker 容器
 

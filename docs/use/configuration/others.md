@@ -27,9 +27,15 @@ description: 介绍使用 TCP、HTTP 及 HTTPS 隧道发布网站的方法，包
 
 ## 选择隧道类型 {#确定你的隧道类型}
 
+::: warning 使用中国大陆节点建站
+中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量。请使用 HTTP 或 HTTPS 隧道。若需要通过 TCP 隧道访问网站，请先配置 TLS，外网使用 HTTPS 访问。临时演示、开发联调及非标准端口同样适用。
+
+网站及其提供的内容均须符合[内容策略](https://www.openfrp.net/content/)。
+:::
+
 | 用途 | 隧道类型 | 外网访问地址示例 | 说明 |
 | --- | --- | --- | --- |
-| 使用节点地址及端口访问 | [TCP](#tcp隧道) | `http://node.example.com:37658/` | 保留本地网站协议，使用远程端口 |
+| 使用域名及远程端口访问 HTTPS | [TCP](#tcp隧道) | `https://app.example.com:37658/` | 网站或 Frpc 已配置 TLS，证书与访问域名匹配 |
 | 使用自己的域名访问 HTTP | [HTTP](#http-https隧道) | `http://app.example.com/` | 绑定域名并配置 DNS |
 | 使用自己的域名访问 HTTPS | [HTTPS](#http-https隧道) | `https://app.example.com/` | 绑定域名、DNS 和有效的 TLS 证书 |
 
@@ -57,15 +63,16 @@ description: 介绍使用 TCP、HTTP 及 HTTPS 隧道发布网站的方法，包
 
 ### TCP 隧道 {#tcp隧道}
 
-选择 TCP，填写实际地址和端口，选择节点可用的远程端口。普通 TCP 保留原协议。本地 HTTP 服务映射后仍用 `http://`，浏览器访问 HTTPS 服务时还需注意证书是否与使用的名称匹配。
+若需要使用远程端口访问网站，请先确认节点允许此用途。假设您选择的远程端口为 `37658`，有以下两种配置方法。
 
-![TCP 示例，本地地址和端口来自站点的实际配置](./image/of5.png)
+1. 本地网站已启用 HTTPS，填写网站的 HTTPS 端口，例如 `443`，保留网站原有证书。
+2. 本地网站仍使用上文中的 HTTP 端口 `4000`，则填写 `4000`，并为这条 TCP 隧道[配置自动 TLS 及证书](/use/configuration/advanced#tcp-tls)。
 
-提交后在「隧道管理」的详情中记录远程端口。直接使用节点地址时，可跳到[启动并验证](#verify)。
+提交后，请在「隧道管理」中查看实际分配的远程端口。将证书对应的域名解析至该节点。TCP 隧道无需在面板中填写「绑定域名」，访问时仍须使用与证书匹配的域名。
 
 ## 域名解析与 CNAME {#设置解析}
 
-在「隧道管理」找到刚才创建的隧道，选择「操作 → 详情」。核对绑定域名和面板给出的 CNAME 目标。
+以下以 HTTP 或 HTTPS 隧道为例。在「隧道管理」找到刚才创建的隧道，选择「操作 → 详情」，查看绑定域名及 CNAME 地址。
 
 ![从操作菜单进入隧道详情](./image/of6.png)
 
@@ -93,7 +100,7 @@ description: 介绍使用 TCP、HTTP 及 HTTPS 隧道发布网站的方法，包
 
 | 隧道类型 | 访问地址 |
 | --- | --- |
-| TCP | `http://node.example.com:37658/index.html` |
+| TCP（已配置 TLS） | `https://app.example.com:37658/index.html` |
 | HTTP | `http://app.example.com/index.html` |
 | HTTPS | `https://app.example.com/index.html` |
 

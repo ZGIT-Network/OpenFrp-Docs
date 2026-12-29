@@ -48,6 +48,8 @@ OpenFrp诞生于2021/7/17，由 至远光辉信息技术（天津）有限公司
 
 基本服务不需收费，也就是您可以在我们的[服务条款](https://www.openfrp.net/policy/)及[内容策略](https://www.openfrp.net/content/)下自由的使用 Openfrp 所提供的端口映射服务。
 
+使用中国大陆节点建站时，请使用 HTTP、HTTPS 隧道，或为 TCP 隧道映射的网站[配置 TLS](/use/configuration/advanced#tcp-tls)。中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量。详见[使用注意事项](/use/security#mainland)。
+
 # 快速入门
 [使用教程](/use/)
 <br>
@@ -105,7 +107,4 @@ Minecraft
 
 *(可能不适用于于现在)*
 
-*最后一次更新于 2025/03/23* 
-
-
-
+*最后一次更新于 2025/03/23*

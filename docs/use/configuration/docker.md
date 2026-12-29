@@ -14,6 +14,8 @@ description: 在 Docker 或 NAS 上启动 OpenFrpc，区分宿主机、容器端
 
 此时隧道的本地端口应填写 `8088` 还是 `80`，取决于 FRPC 的运行位置。若 FRPC 直接运行在宿主机上，应填写 `8088`。若 FRPC 与网站分别运行在同一自定义网络的两个容器中，使用服务名直接访问网站时，应填写 `80`。
 
+> 上述端口仅供 Frpc 在本地连接网站使用。中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量。外网请使用 [HTTP 或 HTTPS 隧道](/use/configuration/others)，或为 TCP 隧道映射的网站[配置 TLS](/use/configuration/advanced#tcp-tls)。
+
 > 桥接模式下，FRPC 容器内的 `127.0.0.1` 代表该容器本身，无法通过此地址访问宿主机上的网站。
 
 | FRPC 所在位置 | 应用位置 | 本地地址和端口示例 |
@@ -66,6 +68,8 @@ docker logs --tail 50 of
 docker inspect --format '{{.HostConfig.NetworkMode}}' of
 docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' of
 ```
+
+请在 `docker logs` 中查找对应隧道的「启动成功」或「启动失败」提示。仅显示 `登入成功: RunID:` 时，请继续查看[后续日志](/use/frpc#logs)。
 
 - **容器不断重启**：查看第一条失败日志，核对镜像架构、凭据、隧道 ID 和其他实例。重启策略不会修复错误配置。
 - **在线但提示无法连接到本地服务**：确认容器所在网络。若容器自带 Shell 和 HTTP 工具，可从容器内请求目标地址。宿主机浏览器成功只能说明宿主机可达。

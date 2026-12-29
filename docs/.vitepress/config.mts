@@ -40,7 +40,7 @@ export default defineConfig({
         { text: '创建第一条隧道', link: '/use/' },
         { text: '选择协议与端口', link: '/use/tunnel' },
         { text: '隧道管理', link: '/use/manage' },
-        { text: '使用注意事项', link: '/use/security' },
+        { text: '服务规范与使用注意事项', link: '/use/security' },
       ] },
       { text: '客户端与部署', collapsed: false, items: [
         { text: 'CPL 跨平台启动器', link: '/use/desktop-launcher' },

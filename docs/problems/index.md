@@ -6,35 +6,60 @@ description: 查询 OpenFrp 客户端报错、节点登录、端口冲突、账�
 
 如您在使用过程中遇到问题，请先查看启动器或 FRPC 的运行日志，对照下表中的报错信息及解决方法。
 
-使用 CPL 时，点击左侧「日志」即可[查看对应隧道的日志](/use/desktop-launcher#logs)。您也可以按 `Ctrl + K` 搜索报错内容，例如 `proxy conflict`。搜索时无需填写时间、IP 地址及隧道 ID。
+使用 CPL 时，点击左侧「日志」即可[查看对应隧道的日志](/use/desktop-launcher#logs)。您也可以按 `Ctrl + K` 搜索报错内容，例如 `无法连接到本地服务` 或 `port already used`。搜索时无需填写时间、IP 地址及隧道 ID。
 
 - 隧道无法连接，但日志中未出现报错，请参阅[连接失败的排查方法](/problems/diagnose)。
 - 访问网站时出现证书错误、403、503 等提示，请参阅[网站访问常见问题](/problems/web)。
 
 ## 客户端报错
 
-| 日志内容 | 说明 | 解决方法 |
-| --- | --- | --- |
-| `proxy is available now` / `start proxy success` | 隧道已启动 | 使用[连接地址](/use/#check)访问您的服务 |
-| `Recover success` | 已恢复连接 | 偶尔出现一般可以忽略，频繁出现请检查网络及节点状态 |
-| `recover to server timed out` / `Connection recover failed` | 重连未成功 | 若后续日志中未出现 `Recover success`，请检查[网络和节点](/problems/diagnose#offline) |
-| `read from control connection EOF` / `write message to control connection error` | 控制连接中断 | 检查休眠、网络切换与节点状态 |
-| `login to server failed` / 无法连接到节点 | 登录节点失败 | [查看详细说明](#登录节点失败-请检查网络连接) |
-| `connect to local service` | 无法访问本地应用 | [查看详细说明](#无法连接到本地服务) |
-| `proxy conflict` | 隧道重复开启 | 检查[其他设备及后台服务](/problems/diagnose#duplicate)是否已启动同一条隧道 |
-| `multi-instance racing` | 多个 FRPC 进程同时尝试启动同一条隧道 | 请先检查本机的 FRPC 进程及开机启动项 |
-| `port already used` | 节点的远程端口已被占用 | [检查端口](#服务端端口被占用) |
-| `i/o deadline reached` / `i/o timeout` | 操作超时 | 查看前面的目标是 API、节点还是本地服务，再[根据报错排查](/problems/diagnose) |
-| `router config conflict` | 域名或路径冲突 | [检查 URL 路由](#url-路由冲突) |
-| `Request failed` / `x509: certificate signed by unknown authority` | API 请求或证书校验失败 | [检查 API 和系统时间](#api-请求失败) |
-| `connection refused` / `actively refused` | 目标拒绝连接 | 看目标地址，区别[本地端口](/problems/diagnose#local)和[节点连接](/problems/diagnose#offline) |
-| `Exec format error` / `Permission denied` | 可执行文件架构或权限异常 | [核对系统、架构和执行权限](/use/frpc) |
+以下以 [OpenFrp 发行的 Frpc](/use/frpc#logs) 为例。请先找到对应的隧道名称，再查看「启动成功」或「启动失败」一行。若提示启动失败，请保留冒号后的英文报错。
 
-### 登录节点失败，请检查网络连接 {#登录节点失败-请检查网络连接}
+| 日志内容（节选） | 说明及解决方法 |
+| --- | --- |
+| `正在尝试连接到节点` | 正在建立连接。末尾的 `(tcp)` 为连接节点所用的协议 |
+| `登入成功: RunID:` | 已登录节点，请继续查看隧道注册结果 |
+| `正在注册隧道` | 正在向节点注册所列隧道 |
+| `隧道 [web-demo] 启动成功, 请使用` | 按该行提供的地址连接，详见[运行日志](/use/frpc#logs) |
+| `无法连接到节点`、`首次连接节点失败` | [检查节点状态及网络连接](#登录节点失败-请检查网络连接) |
+| `已断开, 正在尝试重连...` | 请等待客户端重连。频繁出现时请检查网络、设备休眠情况及[节点状态](https://frptz.com/status/of) |
+| `隧道已暂停，将在 … 后自动探测` | 查看同一隧道的「第 … 次失败」或「启动失败」后的原因 |
+| `启动失败: proxy [名称] already exists` | 节点上已有同名隧道，请检查[是否重复启动](/problems/diagnose#duplicate) |
+| `启动失败: port already used` | [节点上的远程端口已被占用](#服务端端口被占用) |
+| `启动失败: router config conflict` | [域名或 URL 路由冲突](#url-路由冲突) |
+| `无法连接到本地服务` | [检查本地服务、IP 地址及端口](#无法连接到本地服务) |
+| `检测到您的域名 … 未解析到节点域名` | [检查 CNAME 解析](/problems/web#dns) |
+| `AutoTLS 初始化失败` | 根据 `read certificate` 等提示[检查证书及私钥](/use/configuration/advanced#cert-error) |
+| `open ./frpc.ini: no such file or directory` | [检查配置文件路径及 --config 参数](/use/frpc#config) |
+| `i/o timeout`、`connection refused`、`actively refused` | 查看报错前的地址，区分[连接节点失败](#登录节点失败-请检查网络连接)与[本地连接失败](#无法连接到本地服务) |
+| `x509: certificate signed by unknown authority` | 请求接口时请检查[系统时间及证书](#api-请求失败)，访问网站时请检查[站点证书](/problems/web#tls) |
+| `Exec format error`、`Permission denied` | [检查程序架构及执行权限](/use/frpc) |
+
+### 其他版本及节点返回的英文提示 {#legacy}
+
+部分版本、节点或上游客户端可能使用不同的提示。如您的日志与上表不一致，可参考下表。
+
+| 关键词 | 相关说明 |
+| --- | --- |
+| `proxy is available now`、`start proxy success` | 对应隧道已启动 |
+| `login to server failed`、`read from control connection EOF`、`write message to control connection error` | [节点连接异常](#登录节点失败-请检查网络连接) |
+| `Recover success` | 连接已恢复 |
+| `recover to server timed out`、`Connection recover failed`、`i/o deadline reached` | 请查看后续重连结果及[节点状态](https://frptz.com/status/of) |
+| `connect to local service` | [无法连接到本地服务](#无法连接到本地服务) |
+| `proxy conflict`、`multi-instance racing` | [检查是否重复启动同一条隧道](/problems/diagnose#duplicate) |
+| `Request failed` | [API 请求失败](#api-请求失败) |
+
+### 中国大陆节点的 TCP 隧道已启动，为什么网站无法访问？ {#mainland-http}
+
+中国大陆节点会屏蔽通过 TCP 隧道传输的明文 HTTP 流量。更换远程端口或仅开启「数据加密」均无法使网站支持 HTTPS。
+
+若本地网站使用 HTTP，请[创建 HTTP 隧道并绑定域名](/use/#create)，或配置 HTTPS 隧道及自动 TLS。如需保留 TCP 隧道，请先[配置网站 TLS](/use/configuration/advanced#tcp-tls)，再使用 HTTPS 访问。穿透内容均须符合[内容策略](https://www.openfrp.net/content/)。
+
+### 登录节点失败### 登录节点失败，请检查网络连接 {#登录节点失败-请检查网络连接}
 
 请先查看[节点状态](https://frptz.com/status/of)。若您使用的节点处于离线或维护状态，请等待节点恢复或更换其他支持相同协议的节点。
 
-若节点在线，请查看 `login to server failed` 后的具体报错。
+若节点在线，请查看「无法连接到节点」或「首次连接节点失败」后的具体报错。
 
 - 提示 `i/o timeout` 或 `connection refused` 时，请检查本机网络及防火墙设置，确认 FRPC 是否可以连接该节点。
 - 提示密钥或权限错误时，请确认使用的用户密钥及隧道 ID 属于同一账号，且该账号可以使用当前节点。
@@ -57,7 +82,7 @@ description: 查询 OpenFrp 客户端报错、节点登录、端口冲突、账�
 例如，访问网站时，启动器的日志中出现如下报错。
 
 ```text
-connect to local service [127.0.0.1:8088] error: connection refused
+[web-demo] 无法连接到本地服务 [127.0.0.1:8088] error: dial tcp 127.0.0.1:8088: connect: connection refused
 ```
 
 此时 FRPC 尝试连接本机的 `8088` 端口，但连接被拒绝。若您映射的是网站，请先在运行 FRPC 的电脑上访问 `http://127.0.0.1:8088/`。
@@ -91,7 +116,7 @@ connect to local service [127.0.0.1:8088] error: connection refused
 
 ### 隧道已被禁用
 
-到[管理面板](https://console.openfrp.net/)的「隧道管理」检查开关。自己停用的隧道可以重新启用，再启动客户端。若显示平台限制，请按面板提示查看原因并联系支持。
+到[管理面板](https://console.openfrp.net/)的「隧道管理」检查开关。自己停用的隧道可以重新启用，再启动客户端。若显示平台限制，请按面板提示查看具体原因，并对照[内容策略](https://www.openfrp.net/content/)检查所映射的服务。如有疑问，请通过帮助中心反馈。
 
 ## FRPC 相关 {#frpc相关}
 

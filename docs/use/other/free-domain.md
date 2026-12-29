@@ -10,6 +10,8 @@ description: 使用 Natayark 域名服务配置 A、AAAA、CNAME、SRV 和 TXT �
 - 免费的DNS解析服务
 
 欢迎使用[Natayark免费域名](https://xpdns.com)
+
+> 取得域名后仍需遵守所选节点的域名备案要求及[内容策略](https://www.openfrp.net/content/)。设置 CNAME 仅用于域名解析，不会为网站开启 HTTPS。中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量，建站请参阅[网站隧道及 TLS 配置](/use/configuration/others)。
 :::
 
 ## 获取域名

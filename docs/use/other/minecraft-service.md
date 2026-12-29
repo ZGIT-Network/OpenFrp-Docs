@@ -10,6 +10,8 @@ description: 在 Velocity、BungeeCord 和 Paper 中配合 Proxy Protocol 获取
 
 本篇介绍如何通过 Proxy Protocol 获取玩家的真实 IP，以及使用 Geyser 时基岩版玩家的连接方式。玩家的身份验证仍由游戏服务端或代理负责。
 
+若您还需映射网页地图或管理面板，请为网站单独配置 [HTTP、HTTPS 隧道或 TLS](/use/configuration/others)。中国大陆节点会屏蔽 TCP 隧道中的明文 HTTP 流量。Proxy Protocol 仅用于传递连接信息，不能为网站提供 TLS 加密。
+
 ## 关于 Proxy Protocol 的使用
 
 普通转发下，服务端可能只看到 FRPC 的地址。此时按地址封禁或限流容易影响其他玩家。要获取玩家 IP，FRPC 与接收连接的第一层程序必须同时支持并启用相同版本的 [Proxy Protocol](/use/proxy-protocol)。只允许受信任的 FRPC 连接该监听端口。
@@ -66,7 +68,7 @@ transport.proxyProtocolVersion = "v2"
 
 ### 开启后玩家无法连接 {#开启后所有人都掉线了}
 
-1. 核对 FRPC 的目标端口确实是启用 Proxy Protocol 的游戏入口。
+1. 在 [Frpc 运行日志](/use/frpc#logs)中检查该隧道的启动结果。若提示「无法连接到本地服务」，请先检查日志中的本地端口是否与启用 Proxy Protocol 的服务端口一致。
 2. 确认两端版本相符。普通游戏客户端直连仅接受代理头的端口也会失败，应从隧道外部入口验证。
 3. 若需恢复，先停止这条隧道，再在两端同时关闭该选项，恢复原有配置后重启。只关闭一端可能仍然无法连接。
 
